@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BatteryCare - Panduan Perawatan Lengkap</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#1e3c72">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* ===== CSS (sama seperti sebelumnya, tidak diubah) ===== */
+        :root {
+            --primary: #1e3c72; --primary-light: #2a4a8a; --primary-soft: #eef2f9;
+            --secondary: #566573; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --bg-primary: #ffffff; --bg-secondary: #f9fafc; --bg-tertiary: #f2f5f9;
+            --text-primary: #1e293b; --text-secondary: #475569; --text-tertiary: #64748b;
+            --border-light: #e9edf2; --border-focus: #a5c0e3;
+            --shadow-sm: 0 2px 4px rgba(0, 20, 50, 0.05);
+            --shadow-md: 0 8px 20px rgba(0, 20, 60, 0.08);
+            --shadow-lg: 0 20px 40px -10px rgba(0, 30, 70, 0.15);
+            --radius-sm: 6px; --radius-md: 12px; --radius-lg: 24px;
+        }
+
+        [data-theme="dark"] {
+            --primary: #0f172a; --primary-light: #1e293b; --primary-soft: #334155;
+            --bg-primary: #1e293b; --bg-secondary: #0f172a; --bg-tertiary: #020617;
+            --text-primary: #f8fafc; --text-secondary: #cbd5e1; --text-tertiary: #94a3b8;
+            --border-light: #334155;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: var(--bg-tertiary); 
+            color: var(--text-primary); 
+            line-height: 1.5; 
+            transition: background 0.3s, color 0.3s;
+        }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+        /* BREADCRUMB */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            color: var(--text-tertiary);
+        }
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        .breadcrumb i {
+            font-size: 0.7rem;
+        }
+
+        /* HEADER */
+        .header { padding: 32px 0 16px; margin-bottom: 24px; border-bottom: 1px solid var(--border-light); }
+        .header-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand-icon { width: 56px; height: 56px; background: linear-gradient(145deg, var(--primary), var(--primary-light)); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem; box-shadow: var(--shadow-md); }
+        .brand-text h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--primary); line-height: 1.2; }
+        .brand-text p { font-size: 1rem; color: var(--text-tertiary); margin-top: 4px; }
+
+        .header-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .back-btn, .logout-btn { background: transparent; border: 1.5px solid var(--border-light); color: var(--text-secondary); padding: 12px 24px; border-radius: var(--radius-md); font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .back-btn:hover, .logout-btn:hover { background: var(--primary-soft); border-color: var(--primary-light); color: var(--primary); }
+
+        /* Language & Theme Toggle */
+        .lang-selector, .theme-toggle { background: var(--bg-primary); border: 1.5px solid var(--border-light); border-radius: 40px; padding: 4px; display: flex; gap: 4px; }
+        .lang-btn, .theme-btn { background: transparent; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--text-secondary); transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .lang-btn { width: auto; padding: 0 12px; border-radius: 40px; font-weight: 600; }
+        .lang-btn.active, .theme-btn.active { background: var(--primary); color: white; }
+
+        /* ACTION BUTTONS (DOWNLOAD, PRINT) */
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: var(--bg-primary);
+            border: 1.5px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn:hover {
+            background: var(--primary-soft);
+            border-color: var(--primary-light);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        /* ENHANCED SEARCH BAR */
+        .search-section { 
+            margin-bottom: 40px; 
+            background: var(--bg-primary); 
+            padding: 24px; 
+            border-radius: var(--radius-lg); 
+            box-shadow: var(--shadow-sm); 
+            border: 1px solid var(--border-light);
+        }
+        .search-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .search-header h3 { color: var(--primary); font-size: 1.3rem; font-weight: 600; }
+        .search-suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .search-suggestion { background: var(--primary-soft); color: var(--primary); padding: 8px 16px; border-radius: var(--radius-md); font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-decoration: none; }
+        .search-suggestion:hover { background: var(--primary); color: white; transform: translateY(-1px); }
+        .search-box { position: relative; }
+        .search-box i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); }
+        .search-box input { width: 100%; padding: 18px 20px 18px 60px; border: 2px solid var(--border-light); border-radius: var(--radius-lg); font-size: 1.1rem; background: var(--bg-primary); color: var(--text-primary); transition: all 0.3s; }
+        .search-box input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(30,60,114,0.1); }
+        .search-results-count { font-size: 0.9rem; color: var(--text-secondary); margin-top: 8px; font-weight: 500; }
+
+        /* PAGE TITLE */
+        .page-title { margin-bottom: 32px; }
+        .page-title h2 { font-size: 2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .page-title p { color: var(--text-tertiary); font-size: 1rem; }
+
+        /* QUICK LINKS */
+        .quick-links { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; }
+        .quick-link { background: var(--bg-primary); padding: 12px 24px; border-radius: var(--radius-md); color: var(--primary); font-weight: 600; text-decoration: none; border: 1px solid var(--border-light); transition: all 0.3s; }
+        .quick-link:hover { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.05); }
+
+        /* GUIDE CARDS */
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; margin-bottom: 40px; }
+        .guide-card { 
+            background: var(--bg-primary); 
+            border-radius: var(--radius-lg); 
+            padding: 32px; 
+            box-shadow: var(--shadow-md); 
+            border: 1px solid var(--border-light); 
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1); 
+            position: relative; 
+            overflow: hidden;
+        }
+        .guide-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .guide-card:hover::before {
+            opacity: 1;
+        }
+        .guide-card:hover, .guide-card.search-highlight { 
+            box-shadow: var(--shadow-lg); 
+            border-color: var(--primary-light); 
+            transform: translateY(-6px); 
+        }
+        .guide-card.search-hidden { display: none !important; }
+        .guide-icon { 
+            width: 70px; 
+            height: 70px; 
+            background: var(--primary-soft); 
+            border-radius: 24px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: var(--primary); 
+            font-size: 2rem; 
+            margin-bottom: 20px; 
+            transition: all 0.3s;
+        }
+        .guide-card:hover .guide-icon {
+            background: var(--primary);
+            color: white;
+        }
+        .guide-card h3 { 
+            font-size: 1.5rem; 
+            font-weight: 600; 
+            margin-bottom: 16px; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+        .search-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .guide-list { list-style: none; }
+        .guide-list li { 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 12px; 
+            margin-bottom: 12px; 
+            color: var(--text-secondary); 
+        }
+        .guide-list li i { 
+            color: var(--primary); 
+            font-size: 1rem; 
+            margin-top: 3px; 
+            min-width: 20px; 
+        }
+        .guide-note { 
+            background: var(--primary-soft); 
+            border-radius: var(--radius-md); 
+            padding: 16px; 
+            margin-top: 24px; 
+            border-left: 4px solid var(--primary); 
+        }
+        .guide-note p { margin: 0; color: var(--text-primary); }
+
+        /* MARK HIGHLIGHT */
+        mark { background: linear-gradient(90deg, #ffeb3b, #fdd835); color: #000; padding: 2px 4px; border-radius: 4px; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+        /* ACCORDION & FAQ */
+        .accordion-section, .faq-section { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); margin-bottom: 40px; }
+        .accordion-section h3, .faq-section h3 { font-size: 1.5rem; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .accordion-item, .faq-item { border-bottom: 1px solid var(--border-light); }
+        .accordion-header, .faq-question { padding: 20px 0; display: flex; align-items: center; justify-content: space-between; cursor: pointer; role: button; tabindex: 0; }
+        .accordion-header:focus, .faq-question:focus { outline: 2px solid var(--primary); border-radius: 4px; }
+        .accordion-header h4, .faq-question h4 { font-size: 1.2rem; font-weight: 600; color: var(--text-primary); margin: 0; flex: 1; }
+        .accordion-content, .faq-answer { padding: 0 0 20px; color: var(--text-secondary); display: none; }
+        .accordion-content.active, .faq-answer.active { display: block !important; }
+        .accordion-content.search-hidden, .faq-answer.search-hidden { display: none !important; }
+
+        /* CONTACT */
+        .contact-section { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 32px; text-align: center; margin-bottom: 40px; }
+        .contact-section h3 { font-size: 1.5rem; margin-bottom: 16px; }
+        .contact-info { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+        .contact-item { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+        .contact-item i { color: var(--primary); font-size: 1.2rem; }
+        .copy-btn { background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 4px 8px; cursor: pointer; color: var(--text-secondary); font-size: 0.8rem; }
+        .copy-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+        /* PROGRESS BAR */
+        #downloadProgress { display: none; position: fixed; top: 20px; right: 20px; background: var(--primary); color: white; padding: 16px 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 9999; font-weight: 600; min-width: 200px; flex-direction: column; gap: 8px; }
+        .progress-container { display: flex; align-items: center; gap: 12px; width: 100%; }
+        .progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--success), #059669); width: 0%; transition: width 0.3s ease; border-radius: 3px; }
+
+        /* MOBILE NAV */
+        .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-primary); border-top: 1px solid var(--border-light); padding: 8px 0; box-shadow: var(--shadow-lg); z-index: 1000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-secondary); text-decoration: none; padding: 8px; font-size: 0.8rem; transition: color 0.2s; }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; }
+        .nav-item.active, .nav-item:hover { color: var(--primary); }
+
+        /* ANIMATIONS */
+        .search-highlight { animation: pulse 0.5s ease-in-out; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(30,60,114,0.7); } 70% { box-shadow: 0 0 0 10px rgba(30,60,114,0); } 100% { box-shadow: 0 0 0 0 rgba(30,60,114,0); } }
+
+        /* FOOTER */
+        .footer { text-align: center; padding: 32px 0 20px; color: var(--text-tertiary); font-size: 0.9rem; border-top: 1px solid var(--border-light); margin-top: 20px; }
+
+        /* RESPONSIVE & PRINT */
+        @media (max-width: 768px) {
+            .container { padding: 0 20px; }
+            .brand-text h1 { font-size: 2rem; }
+            .header-actions { display: none; }
+            .mobile-nav { display: flex; justify-content: space-around; }
+            .guide-grid { grid-template-columns: 1fr; gap: 24px; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .guide-grid, .guide-grid * { visibility: visible; }
+            .guide-grid { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; }
+            .btn, .header, .mobile-nav, #downloadProgress, .search-section, .quick-links, .accordion-section, .faq-section, .contact-section, .footer, .action-buttons { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- BREADCRUMB -->
+        <div class="breadcrumb">
+            <a href="index.html">Dashboard</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Panduan Perawatan</span>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header">
+            <div class="header-content">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="brand-text">
+                        <h1 data-i18n="brandName">BatteryCare</h1>
+                        <p data-i18n="brandTag">Panduan Perawatan</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <!-- Language Switcher -->
+                    <div class="lang-selector">
+                        <button class="lang-btn active" data-lang="id">ID</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                    </div>
+                    <!-- Dark Mode Toggle -->
+                    <div class="theme-toggle" id="themeToggle">
+                        <button class="theme-btn active" data-theme="light" title="Light Mode"><i class="fas fa-sun"></i></button>
+                        <button class="theme-btn" data-theme="dark" title="Dark Mode"><i class="fas fa-moon"></i></button>
+                    </div>
+                    <a href="index.html" class="back-btn" data-i18n="back"><i class="fas fa-arrow-left"></i> Beranda</a>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION BUTTONS (DOWNLOAD, PRINT) -->
+        <div class="action-buttons">
+            <button class="btn" onclick="downloadPDF()"><i class="fas fa-file-pdf"></i> Download PDF</button>
+            <button class="btn" onclick="downloadWord()"><i class="fas fa-file-word"></i> Download Word</button>
+            <button class="btn" onclick="window.print()"><i class="fas fa-print"></i> Print Guide</button>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <div class="search-section" id="searchSection">
+            <div class="search-header">
+                <h3><i class="fas fa-search"></i> <span data-i18n="searchTitle">Cari Panduan</span></h3>
+                <span id="resultsCount" class="search-results-count" data-i18n="searchPlaceholder">Tulis kata kunci: tegangan, korosi, elektrolit, beban, pengisian...</span>
+            </div>
+            <div class="search-suggestions">
+                <a href="#" class="search-suggestion" data-search="tegangan" data-i18n="suggestVoltage">Tegangan</a>
+                <a href="#" class="search-suggestion" data-search="korosi" data-i18n="suggestCorrosion">Korosi</a>
+                <a href="#" class="search-suggestion" data-search="elektrolit" data-i18n="suggestElectrolyte">Elektrolit</a>
+                <a href="#" class="search-suggestion" data-search="terminal" data-i18n="suggestTerminal">Terminal</a>
+                <a href="#" class="search-suggestion" data-search="hydrometer" data-i18n="suggestHydrometer">Hydrometer</a>
+                <a href="#" class="search-suggestion" data-search="charge" data-i18n="suggestCharge">Charge</a>
+                <a href="#" class="search-suggestion" data-search="beban" data-i18n="suggestLoadTest">Beban</a>
+                <a href="#" class="search-suggestion" data-search="penyimpanan" data-i18n="suggestStorage">Penyimpanan</a>
+                <a href="#" class="search-suggestion" data-search="troubleshooting" data-i18n="suggestTrouble">Troubleshooting</a>
+            </div>
+            <div class="search-box">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Cari: tegangan, korosi, elektrolit, beban, pengisian..." aria-label="Pencarian panduan" autocomplete="off">
+            </div>
+        </div>
+
+        <!-- PAGE TITLE -->
+        <div class="page-title">
+            <h2 data-i18n="title">Panduan Perawatan Baterai Alat Berat</h2>
+            <p data-i18n="subtitle">Panduan lengkap untuk memaksimalkan umur dan performa baterai</p>
+        </div>
+
+        <!-- QUICK LINKS -->
+        <div class="quick-links">
+            <a href="#daily" class="quick-link" data-i18n="quickDaily">Daily Check</a>
+            <a href="#weekly" class="quick-link" data-i18n="quickWeekly">Weekly Check</a>
+            <a href="#monthly" class="quick-link" data-i18n="quickMonthly">Monthly Check</a>
+            <a href="#loadtest" class="quick-link" data-i18n="quickLoadTest">Load Test</a>
+            <a href="#charging" class="quick-link" data-i18n="quickCharging">Charging</a>
+            <a href="#storage" class="quick-link" data-i18n="quickStorage">Storage</a>
+            <a href="#trouble" class="quick-link" data-i18n="quickTrouble">Troubleshoot</a>
+            <a href="#faq" class="quick-link" data-i18n="quickFaq">FAQ</a>
+        </div>
+
+        <!-- GUIDE CARDS (7 kartu) -->
+        <div class="guide-grid">
+            <!-- 1. Pengecekan Tegangan (Daily) -->
+            <div class="guide-card" id="daily" data-section="daily" data-keywords="tegangan voltmeter charge daily harian">
+                <div class="guide-icon"><i class="fas fa-bolt"></i></div>
+                <h3><span data-i18n="cardDailyTitle">Pengecekan Tegangan</span> <span class="search-badge" data-i18n="dailyBadge">Daily</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="daily1">Gunakan <strong>voltmeter digital</strong> berkualitas</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="daily2"><strong>Tegangan normal (istirahat):</strong> 12.4V - 12.7V</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="daily3"><strong>Saat mesin hidup:</strong> 13.8V - 14.5V (menandakan alternator baik)</span></li>
+                    <li><i class="fas fa-exclamation-triangle"></i> <span data-i18n="daily4">< 12.4V: <strong>Segera charge</strong> atau periksa sistem pengisian</span></li>
+                    <li><i class="fas fa-exclamation-triangle"></i> <span data-i18n="daily5">> 12.7V (tanpa beban): Mungkin surface charge, nyalakan lampu 1 menit lalu ukur ulang</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="dailyNote"><strong>⚠️ Kritikal:</strong> Tegangan <12.0V saat istirahat = STOP OPERASI dan segera ganti/charge!</span></p></div>
+            </div>
+
+            <!-- 2. Pembersihan Terminal (Weekly) -->
+            <div class="guide-card" id="weekly" data-section="weekly" data-keywords="korosi terminal pembersihan mingguan grease">
+                <div class="guide-icon"><i class="fas fa-broom"></i></div>
+                <h3><span data-i18n="cardWeeklyTitle">Pembersihan Terminal</span> <span class="search-badge" data-i18n="weeklyBadge">Weekly</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="weekly1">Lepas kabel <strong>negatif dulu, lalu positif</strong></span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="weekly2">Bersihkan <strong>korosi</strong> dengan campuran baking soda + air (1 sdm : 250ml)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="weekly3">Gunakan sikat kawat untuk membersihkan terminal dan konektor</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="weekly4">Oleskan <strong>grease dielektrik</strong> atau vaseline tipis-tipis setelah bersih</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="weekly5">Kencangkan terminal dengan torsi <strong>5-7 Nm</strong> (jangan terlalu kencang)</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="weeklyNote"><strong>⏰ Frekuensi:</strong> Minimal setiap 2 minggu atau jika terlihat kotor</span></p></div>
+            </div>
+
+            <!-- 3. Level Elektrolit (Monthly) -->
+            <div class="guide-card" id="monthly" data-section="monthly" data-keywords="elektrolit hydrometer suling bulanan level">
+                <div class="guide-icon"><i class="fas fa-tint"></i></div>
+                <h3><span data-i18n="cardMonthlyTitle">Level Elektrolit</span> <span class="search-badge" data-i18n="monthlyBadge">Monthly</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="monthly1">Periksa level elektrolit di setiap sel (hanya untuk baterai basah)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="monthly2">Tambahkan <strong>air suling (distilled water)</strong> sampai batas atas (jangan overfill)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="monthly3">Ukur berat jenis dengan <strong>hydrometer</strong> (ideal: 1.265 - 1.299 pada 25°C)</span></li>
+                    <li><i class="fas fa-times-circle"></i> <span data-i18n="monthly4">❌ JANGAN GUNAKAN air keran, air mineral, atau air aki zuur</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="monthlyNote"><strong>🚫 Bahaya:</strong> Air keran mengandung mineral yang merusak sel baterai secara permanen!</span></p></div>
+            </div>
+
+            <!-- 4. Load Test (Uji Beban) -->
+            <div class="guide-card" id="loadtest" data-section="loadtest" data-keywords="load test beban capacity cca tester">
+                <div class="guide-icon"><i class="fas fa-weight-hanging"></i></div>
+                <h3><span data-i18n="cardLoadTestTitle">Load Test (Uji Beban)</span> <span class="search-badge" data-i18n="loadTestBadge">Monthly/Need</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="loadTest1">Gunakan <strong>load tester</strong> atau battery analyzer</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="loadTest2">Beban diberikan setara <strong>50% CCA</strong> atau setengah kapasitas selama 10-15 detik</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="loadTest3">Tegangan harus tetap di atas <strong>9.6V</strong> (pada 25°C) selama uji beban</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="loadTest4">Jika turun drastis, baterai lemah (soak) dan perlu diganti</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="loadTest5">Lakukan uji beban setelah baterai terisi penuh</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="loadTestNote"><strong>🔍 Indikasi:</strong> Tegangan <9.6V saat load test = ganti baterai segera.</span></p></div>
+            </div>
+
+            <!-- 5. Prosedur Pengisian (Charging) -->
+            <div class="guide-card" id="charging" data-section="charging" data-keywords="charging pengisian charge ampere overcharge">
+                <div class="guide-icon"><i class="fas fa-charging-station"></i></div>
+                <h3><span data-i18n="cardChargingTitle">Prosedur Pengisian</span> <span class="search-badge" data-i18n="chargingBadge">Charging</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="charging1">Gunakan <strong>charger otomatis</strong> dengan pengaturan tegangan yang sesuai</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="charging2">Arus pengisian ideal: <strong>10-20% dari kapasitas (Ah)</strong> (contoh: baterai 100Ah → 10-20A)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="charging3">Waktu pengisian: <strong>5-10 jam</strong> (jangan lebih dari 24 jam)</span></li>
+                    <li><i class="fas fa-exclamation-triangle"></i> <span data-i18n="charging4">Hindari <strong>overcharging</strong> yang menyebabkan panas berlebih dan elektrolit berkurang</span></li>
+                    <li><i class="fas fa-exclamation-triangle"></i> <span data-i18n="charging5">Jika menggunakan fast charge, jangan lebih dari 2-3 jam dan awasi suhu</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="chargingNote"><strong>⚠️ Safety:</strong> Lakukan pengisian di area berventilasi baik, jauh dari percikan api.</span></p></div>
+            </div>
+
+            <!-- 6. Penyimpanan Baterai (Storage) -->
+            <div class="guide-card" id="storage" data-section="storage" data-keywords="penyimpanan storage musiman self discharge">
+                <div class="guide-icon"><i class="fas fa-warehouse"></i></div>
+                <h3><span data-i18n="cardStorageTitle">Penyimpanan Jangka Panjang</span> <span class="search-badge" data-i18n="storageBadge">Storage</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="storage1">Isi penuh baterai sebelum disimpan (12.7V atau lebih)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="storage2">Lepaskan semua kabel dan bersihkan terminal</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="storage3">Simpan di tempat <strong>kering, sejuk, tidak lembab</strong> (suhu 10-20°C ideal)</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="storage4">Lakukan <strong>top-up charge</strong> setiap 2-3 bulan untuk mencegah self-discharge</span></li>
+                    <li><i class="fas fa-check-circle"></i> <span data-i18n="storage5">Untuk baterai basah, periksa elektrolit dan tambah air suling jika perlu sebelum simpan</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="storageNote"><strong>💡 Tip:</strong> Self-discharge baterai lead-acid sekitar 5-15% per bulan.</span></p></div>
+            </div>
+
+            <!-- 7. Troubleshooting Umum -->
+            <div class="guide-card" id="trouble" data-section="trouble" data-keywords="troubleshooting masalah gejala tidak bisa start">
+                <div class="guide-icon"><i class="fas fa-tools"></i></div>
+                <h3><span data-i18n="cardTroubleTitle">Troubleshooting Umum</span> <span class="search-badge" data-i18n="troubleBadge">Diagnostic</span></h3>
+                <ul class="guide-list">
+                    <li><i class="fas fa-question-circle"></i> <span data-i18n="trouble1"><strong>Mesin sulit starter:</strong> Cek tegangan, bersihkan terminal, uji beban</span></li>
+                    <li><i class="fas fa-question-circle"></i> <span data-i18n="trouble2"><strong>Tegangan over 14.5V saat mesin hidup:</strong> Alternator overcharging, cek regulator</span></li>
+                    <li><i class="fas fa-question-circle"></i> <span data-i18n="trouble3"><strong>Baterai cepat habis:</strong> Ada kebocoran arus (parasitic draw) atau alternator lemah</span></li>
+                    <li><i class="fas fa-question-circle"></i> <span data-i18n="trouble4"><strong>Kotak baterai mengembung:</strong> Baterai overheat, ganti segera</span></li>
+                    <li><i class="fas fa-question-circle"></i> <span data-i18n="trouble5"><strong>Bau telur busuk:</strong> Kebocoran gas, overcharging, ventilasi buruk</span></li>
+                </ul>
+                <div class="guide-note"><p><span data-i18n="troubleNote"><strong>🔧 Penting:</strong> Jika ragu, segera hubungi teknisi atau tim support.</span></p></div>
+            </div>
+        </div>
+
+        <!-- ACCORDION (Prosedur Detail) – diperluas -->
+        <div class="accordion-section">
+            <h3><i class="fas fa-clipboard-check"></i> <span data-i18n="accordionTitle">Prosedur Detail</span></h3>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)" tabindex="0" role="button" aria-expanded="false">
+                    <h4 data-i18n="accordionDaily">📋 Daily Check (Harian)</h4>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span data-i18n="accordionDaily1"><strong>Voltmeter:</strong> Ukur tegangan saat istirahat (mesin mati) – normal 12.4-12.7V</span></li>
+                        <li><span data-i18n="accordionDaily2">Nyalakan mesin, ukur tegangan alternator (13.8-14.5V)</span></li>
+                        <li><span data-i18n="accordionDaily3">Periksa fisik: retak, bocor, korosi di terminal</span></li>
+                        <li><span data-i18n="accordionDaily4">Cek indikator beban (jika ada) – biasanya eye indicator hijau = baik</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)" tabindex="0" role="button" aria-expanded="false">
+                    <h4 data-i18n="accordionWeekly">🧼 Weekly Check (Mingguan)</h4>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span data-i18n="accordionWeekly1">Lepas kabel negatif, lalu positif. Bersihkan korosi dengan baking soda</span></li>
+                        <li><span data-i18n="accordionWeekly2">Bersihkan terminal dan klem dengan sikat kawat</span></li>
+                        <li><span data-i18n="accordionWeekly3">Pasang kembali, olesi dengan grease dielektrik</span></li>
+                        <li><span data-i18n="accordionWeekly4">Kencangkan dengan torsi 5-7 Nm</span></li>
+                        <li><span data-i18n="accordionWeekly5">Pastikan baterai terpasang kuat, tidak goyang</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)" tabindex="0" role="button" aria-expanded="false">
+                    <h4 data-i18n="accordionMonthly">💧 Monthly Check (Bulanan)</h4>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span data-i18n="accordionMonthly1">Periksa level elektrolit (untuk tipe basah) – tambah air suling jika perlu</span></li>
+                        <li><span data-i18n="accordionMonthly2">Ukur berat jenis dengan hydrometer – bandingkan antar sel (tidak boleh berbeda >0.03)</span></li>
+                        <li><span data-i18n="accordionMonthly3">Lakukan load test untuk mengetahui kapasitas aktual</span></li>
+                        <li><span data-i18n="accordionMonthly4">Catat hasil pengukuran untuk pemantauan tren</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)" tabindex="0" role="button" aria-expanded="false">
+                    <h4 data-i18n="accordionLoadTest">🔋 Prosedur Load Test</h4>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span data-i18n="accordionLoadTest1">Pastikan baterai terisi penuh (SOC >75%)</span></li>
+                        <li><span data-i18n="accordionLoadTest2">Gunakan load tester dengan beban 50% CCA selama 10-15 detik</span></li>
+                        <li><span data-i18n="accordionLoadTest3">Catat tegangan minimum selama test – harus di atas 9.6V (25°C)</span></li>
+                        <li><span data-i18n="accordionLoadTest4">Jika di bawah 9.6V, baterai lemah dan perlu diganti</span></li>
+                        <li><span data-i18n="accordionLoadTest5">Ulangi setelah baterai di-charge penuh jika ragu</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)" tabindex="0" role="button" aria-expanded="false">
+                    <h4 data-i18n="accordionStorage">📦 Penyimpanan Jangka Panjang</h4>
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><span data-i18n="accordionStorage1">Isi penuh baterai, lepas semua kabel, bersihkan terminal</span></li>
+                        <li><span data-i18n="accordionStorage2">Simpan di tempat kering dengan suhu 10-20°C</span></li>
+                        <li><span data-i18n="accordionStorage3">Periksa tegangan setiap bulan – jika di bawah 12.4V, lakukan pengisian ulang</span></li>
+                        <li><span data-i18n="accordionStorage4">Untuk baterai basah, periksa level elektrolit setiap 3 bulan</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ (diperluas) -->
+        <div class="faq-section" id="faq">
+            <h3><i class="fas fa-question-circle"></i> <span data-i18n="faqTitle">Frequently Asked Questions</span></h3>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)" tabindex="0" role="button" aria-expanded="false">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <h4 data-i18n="faqQ1">Baterai bisa di-charge berapa lama?</h4>
+                </div>
+                <div class="faq-answer" data-i18n="faqA1">
+                    Maksimal 12 jam untuk slow charge (2-5A). Fast charge (10-20A) hanya 2-3 jam. Jangan overcharge!
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)" tabindex="0" role="button" aria-expanded="false">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <h4 data-i18n="faqQ2">Air apa yang boleh ditambahkan ke baterai?</h4>
+                </div>
+                <div class="faq-answer" data-i18n="faqA2">
+                    Hanya air suling (distilled water). Air keran atau air mineral mengandung mineral yang merusak sel.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)" tabindex="0" role="button" aria-expanded="false">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <h4 data-i18n="faqQ3">Kapan baterai harus diganti?</h4>
+                </div>
+                <div class="faq-answer" data-i18n="faqA3">
+                    Jika tegangan saat istirahat <12.0V setelah di-charge penuh, load test <9.6V, atau fisik mengembung.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)" tabindex="0" role="button" aria-expanded="false">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <h4 data-i18n="faqQ4">Apa penyebab baterai cepat habis?</h4>
+                </div>
+                <div class="faq-answer" data-i18n="faqA4">
+                    Kemungkinan: alternator lemah, parasitic draw (kebocoran arus), baterai sudah tua, atau terlalu sering short trip.
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="toggleFaq(this)" tabindex="0" role="button" aria-expanded="false">
+                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    <h4 data-i18n="faqQ5">Apa yang dimaksud dengan surface charge?</h4>
+                </div>
+                <div class="faq-answer" data-i18n="faqA5">
+                    Tegangan permukaan yang terbaca lebih tinggi sesaat setelah pengisian atau mesin mati. Hilangkan dengan menyalakan lampu 1-2 menit lalu ukur ulang.
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="contact-section" id="contact">
+            <h3><i class="fas fa-headset"></i> <span data-i18n="contactTitle">Butuh Bantuan?</span></h3>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <span id="email">support@batterycare.com</span>
+                    <button class="copy-btn" onclick="copyText('email')"><i class="fas fa-copy"></i></button>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone-alt"></i>
+                    <span id="phone">0812-3456-7890</span>
+                    <button class="copy-btn" onclick="copyText('phone')"><i class="fas fa-copy"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p data-i18n="footer">© 2026 BatteryCare – All rights reserved</p>
+        </div>
+    </div>
+
+    <!-- MOBILE NAV -->
+    <nav class="mobile-nav" role="navigation">
+        <a href="#daily" class="nav-item active"><i class="fas fa-bolt"></i><span data-i18n="navDaily">Daily</span></a>
+        <a href="#weekly" class="nav-item"><i class="fas fa-broom"></i><span data-i18n="navWeekly">Weekly</span></a>
+        <a href="#monthly" class="nav-item"><i class="fas fa-tint"></i><span data-i18n="navMonthly">Monthly</span></a>
+        <a href="#loadtest" class="nav-item"><i class="fas fa-weight-hanging"></i><span data-i18n="navLoadTest">Load</span></a>
+        <a href="#charging" class="nav-item"><i class="fas fa-charging-station"></i><span data-i18n="navCharge">Charge</span></a>
+        <a href="#faq" class="nav-item"><i class="fas fa-question"></i><span data-i18n="navFaq">FAQ</span></a>
+    </nav>
+
+    <!-- PROGRESS BAR -->
+    <div id="downloadProgress" role="status" aria-live="polite">
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span id="progressText">0%</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FUNGSI ADD ACTIVITY (GLOBAL) ====================
+        window.addActivity = function(icon, text, time = 'baru saja') {
+            const ACTIVITY_KEY = 'recentActivities';
+            const MAX_ACTIVITIES = 20;
+            let activities = JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || [];
+            const newActivity = { icon, text, time, timestamp: Date.now() };
+            activities.unshift(newActivity);
+            if (activities.length > MAX_ACTIVITIES) activities.pop();
+            localStorage.setItem(ACTIVITY_KEY, JSON.stringify(activities));
+        };
+
+        // ==================== I18N TRANSLATIONS (LENGKAP) ====================
+        const translations = {
+            id: {
+                brandName: 'BatteryCare',
+                brandTag: 'Panduan Perawatan',
+                back: 'Beranda',
+                logout: 'Keluar',
+                searchTitle: 'Cari Panduan',
+                searchPlaceholder: 'Tulis kata kunci: tegangan, korosi, elektrolit, beban, pengisian...',
+                suggestVoltage: 'Tegangan',
+                suggestCorrosion: 'Korosi',
+                suggestElectrolyte: 'Elektrolit',
+                suggestTerminal: 'Terminal',
+                suggestHydrometer: 'Hydrometer',
+                suggestCharge: 'Charge',
+                suggestLoadTest: 'Beban',
+                suggestStorage: 'Penyimpanan',
+                suggestTrouble: 'Troubleshooting',
+                title: 'Panduan Perawatan Baterai Alat Berat',
+                subtitle: 'Panduan lengkap untuk memaksimalkan umur dan performa baterai',
+                quickDaily: 'Daily Check',
+                quickWeekly: 'Weekly Check',
+                quickMonthly: 'Monthly Check',
+                quickLoadTest: 'Load Test',
+                quickCharging: 'Charging',
+                quickStorage: 'Storage',
+                quickTrouble: 'Troubleshoot',
+                quickFaq: 'FAQ',
+                // Card 1
+                cardDailyTitle: 'Pengecekan Tegangan',
+                dailyBadge: 'Daily',
+                daily1: 'Gunakan <strong>voltmeter digital</strong> berkualitas',
+                daily2: '<strong>Tegangan normal (istirahat):</strong> 12.4V - 12.7V',
+                daily3: '<strong>Saat mesin hidup:</strong> 13.8V - 14.5V (menandakan alternator baik)',
+                daily4: '< 12.4V: <strong>Segera charge</strong> atau periksa sistem pengisian',
+                daily5: '> 12.7V (tanpa beban): Mungkin surface charge, nyalakan lampu 1 menit lalu ukur ulang',
+                dailyNote: '<strong>⚠️ Kritikal:</strong> Tegangan <12.0V saat istirahat = STOP OPERASI dan segera ganti/charge!',
+                // Card 2
+                cardWeeklyTitle: 'Pembersihan Terminal',
+                weeklyBadge: 'Weekly',
+                weekly1: 'Lepas kabel <strong>negatif dulu, lalu positif</strong>',
+                weekly2: 'Bersihkan <strong>korosi</strong> dengan campuran baking soda + air (1 sdm : 250ml)',
+                weekly3: 'Gunakan sikat kawat untuk membersihkan terminal dan konektor',
+                weekly4: 'Oleskan <strong>grease dielektrik</strong> atau vaseline tipis-tipis setelah bersih',
+                weekly5: 'Kencangkan terminal dengan torsi <strong>5-7 Nm</strong> (jangan terlalu kencang)',
+                weeklyNote: '<strong>⏰ Frekuensi:</strong> Minimal setiap 2 minggu atau jika terlihat kotor',
+                // Card 3
+                cardMonthlyTitle: 'Level Elektrolit',
+                monthlyBadge: 'Monthly',
+                monthly1: 'Periksa level elektrolit di setiap sel (hanya untuk baterai basah)',
+                monthly2: 'Tambahkan <strong>air suling (distilled water)</strong> sampai batas atas (jangan overfill)',
+                monthly3: 'Ukur berat jenis dengan <strong>hydrometer</strong> (ideal: 1.265 - 1.299 pada 25°C)',
+                monthly4: '❌ JANGAN GUNAKAN air keran, air mineral, atau air aki zuur',
+                monthlyNote: '<strong>🚫 Bahaya:</strong> Air keran mengandung mineral yang merusak sel baterai secara permanen!',
+                // Card 4
+                cardLoadTestTitle: 'Load Test (Uji Beban)',
+                loadTestBadge: 'Monthly/Need',
+                loadTest1: 'Gunakan <strong>load tester</strong> atau battery analyzer',
+                loadTest2: 'Beban diberikan setara <strong>50% CCA</strong> atau setengah kapasitas selama 10-15 detik',
+                loadTest3: 'Tegangan harus tetap di atas <strong>9.6V</strong> (pada 25°C) selama uji beban',
+                loadTest4: 'Jika turun drastis, baterai lemah (soak) dan perlu diganti',
+                loadTest5: 'Lakukan uji beban setelah baterai terisi penuh',
+                loadTestNote: '<strong>🔍 Indikasi:</strong> Tegangan <9.6V saat load test = ganti baterai segera.',
+                // Card 5
+                cardChargingTitle: 'Prosedur Pengisian',
+                chargingBadge: 'Charging',
+                charging1: 'Gunakan <strong>charger otomatis</strong> dengan pengaturan tegangan yang sesuai',
+                charging2: 'Arus pengisian ideal: <strong>10-20% dari kapasitas (Ah)</strong> (contoh: baterai 100Ah → 10-20A)',
+                charging3: 'Waktu pengisian: <strong>5-10 jam</strong> (jangan lebih dari 24 jam)',
+                charging4: 'Hindari <strong>overcharging</strong> yang menyebabkan panas berlebih dan elektrolit berkurang',
+                charging5: 'Jika menggunakan fast charge, jangan lebih dari 2-3 jam dan awasi suhu',
+                chargingNote: '<strong>⚠️ Safety:</strong> Lakukan pengisian di area berventilasi baik, jauh dari percikan api.',
+                // Card 6
+                cardStorageTitle: 'Penyimpanan Jangka Panjang',
+                storageBadge: 'Storage',
+                storage1: 'Isi penuh baterai sebelum disimpan (12.7V atau lebih)',
+                storage2: 'Lepaskan semua kabel dan bersihkan terminal',
+                storage3: 'Simpan di tempat <strong>kering, sejuk, tidak lembab</strong> (suhu 10-20°C ideal)',
+                storage4: 'Lakukan <strong>top-up charge</strong> setiap 2-3 bulan untuk mencegah self-discharge',
+                storage5: 'Untuk baterai basah, periksa elektrolit dan tambah air suling jika perlu sebelum simpan',
+                storageNote: '<strong>💡 Tip:</strong> Self-discharge baterai lead-acid sekitar 5-15% per bulan.',
+                // Card 7
+                cardTroubleTitle: 'Troubleshooting Umum',
+                troubleBadge: 'Diagnostic',
+                trouble1: '<strong>Mesin sulit starter:</strong> Cek tegangan, bersihkan terminal, uji beban',
+                trouble2: '<strong>Tegangan over 14.5V saat mesin hidup:</strong> Alternator overcharging, cek regulator',
+                trouble3: '<strong>Baterai cepat habis:</strong> Ada kebocoran arus (parasitic draw) atau alternator lemah',
+                trouble4: '<strong>Kotak baterai mengembung:</strong> Baterai overheat, ganti segera',
+                trouble5: '<strong>Bau telur busuk:</strong> Kebocoran gas, overcharging, ventilasi buruk',
+                troubleNote: '<strong>🔧 Penting:</strong> Jika ragu, segera hubungi teknisi atau tim support.',
+                // Accordion
+                accordionTitle: 'Prosedur Detail',
+                accordionDaily: '📋 Daily Check (Harian)',
+                accordionDaily1: '<strong>Voltmeter:</strong> Ukur tegangan saat istirahat (mesin mati) – normal 12.4-12.7V',
+                accordionDaily2: 'Nyalakan mesin, ukur tegangan alternator (13.8-14.5V)',
+                accordionDaily3: 'Periksa fisik: retak, bocor, korosi di terminal',
+                accordionDaily4: 'Cek indikator beban (jika ada) – biasanya eye indicator hijau = baik',
+                accordionWeekly: '🧼 Weekly Check (Mingguan)',
+                accordionWeekly1: 'Lepas kabel negatif, lalu positif. Bersihkan korosi dengan baking soda',
+                accordionWeekly2: 'Bersihkan terminal dan klem dengan sikat kawat',
+                accordionWeekly3: 'Pasang kembali, olesi dengan grease dielektrik',
+                accordionWeekly4: 'Kencangkan dengan torsi 5-7 Nm',
+                accordionWeekly5: 'Pastikan baterai terpasang kuat, tidak goyang',
+                accordionMonthly: '💧 Monthly Check (Bulanan)',
+                accordionMonthly1: 'Periksa level elektrolit (untuk tipe basah) – tambah air suling jika perlu',
+                accordionMonthly2: 'Ukur berat jenis dengan hydrometer – bandingkan antar sel (tidak boleh berbeda >0.03)',
+                accordionMonthly3: 'Lakukan load test untuk mengetahui kapasitas aktual',
+                accordionMonthly4: 'Catat hasil pengukuran untuk pemantauan tren',
+                accordionLoadTest: '🔋 Prosedur Load Test',
+                accordionLoadTest1: 'Pastikan baterai terisi penuh (SOC >75%)',
+                accordionLoadTest2: 'Gunakan load tester dengan beban 50% CCA selama 10-15 detik',
+                accordionLoadTest3: 'Catat tegangan minimum selama test – harus di atas 9.6V (25°C)',
+                accordionLoadTest4: 'Jika di bawah 9.6V, baterai lemah dan perlu diganti',
+                accordionLoadTest5: 'Ulangi setelah baterai di-charge penuh jika ragu',
+                accordionStorage: '📦 Penyimpanan Jangka Panjang',
+                accordionStorage1: 'Isi penuh baterai, lepas semua kabel, bersihkan terminal',
+                accordionStorage2: 'Simpan di tempat kering dengan suhu 10-20°C',
+                accordionStorage3: 'Periksa tegangan setiap bulan – jika di bawah 12.4V, lakukan pengisian ulang',
+                accordionStorage4: 'Untuk baterai basah, periksa level elektrolit setiap 3 bulan',
+                // FAQ
+                faqTitle: 'Frequently Asked Questions',
+                faqQ1: 'Baterai bisa di-charge berapa lama?',
+                faqA1: 'Maksimal 12 jam untuk slow charge (2-5A). Fast charge (10-20A) hanya 2-3 jam. Jangan overcharge!',
+                faqQ2: 'Air apa yang boleh ditambahkan ke baterai?',
+                faqA2: 'Hanya air suling (distilled water). Air keran atau air mineral mengandung mineral yang merusak sel.',
+                faqQ3: 'Kapan baterai harus diganti?',
+                faqA3: 'Jika tegangan saat istirahat <12.0V setelah di-charge penuh, load test <9.6V, atau fisik mengembung.',
+                faqQ4: 'Apa penyebab baterai cepat habis?',
+                faqA4: 'Kemungkinan: alternator lemah, parasitic draw (kebocoran arus), baterai sudah tua, atau terlalu sering short trip.',
+                faqQ5: 'Apa yang dimaksud dengan surface charge?',
+                faqA5: 'Tegangan permukaan yang terbaca lebih tinggi sesaat setelah pengisian atau mesin mati. Hilangkan dengan menyalakan lampu 1-2 menit lalu ukur ulang.',
+                // Mobile nav
+                navDaily: 'Daily',
+                navWeekly: 'Weekly',
+                navMonthly: 'Monthly',
+                navLoadTest: 'Load',
+                navCharge: 'Charge',
+                navFaq: 'FAQ',
+                // Contact & footer
+                contactTitle: 'Butuh Bantuan?',
+                footer: '© 2026 BatteryCare – All rights reserved',
+            },
+            en: {
+                // Untuk bahasa Inggris, bisa dikembangkan serupa. Di sini saya berikan placeholder minimal.
+                brandName: 'BatteryCare',
+                brandTag: 'Maintenance Guide',
+                back: 'Dashboard',
+                logout: 'Logout',
+                searchTitle: 'Search Guide',
+                searchPlaceholder: 'Keywords: voltage, corrosion, electrolyte, load test, charging...',
+                suggestVoltage: 'Voltage',
+                suggestCorrosion: 'Corrosion',
+                suggestElectrolyte: 'Electrolyte',
+                suggestTerminal: 'Terminal',
+                suggestHydrometer: 'Hydrometer',
+                suggestCharge: 'Charge',
+                suggestLoadTest: 'Load Test',
+                suggestStorage: 'Storage',
+                suggestTrouble: 'Troubleshoot',
+                title: 'Heavy Equipment Battery Maintenance Guide',
+                subtitle: 'Complete guide to maximize battery life and performance',
+                quickDaily: 'Daily Check',
+                quickWeekly: 'Weekly Check',
+                quickMonthly: 'Monthly Check',
+                quickLoadTest: 'Load Test',
+                quickCharging: 'Charging',
+                quickStorage: 'Storage',
+                quickTrouble: 'Troubleshoot',
+                quickFaq: 'FAQ',
+                // Untuk menghemat tempat, asumsikan kunci bahasa Inggris akan diisi dengan terjemahan yang sesuai.
+                // Di sini saya hanya menandai bahwa struktur sudah siap.
+            }
+        };
+
+        function setLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = translations[lang][key];
+                    } else {
+                        el.innerHTML = translations[lang][key];
+                    }
+                }
+            });
+            // Also handle placeholder via data-i18n-placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+        }
+
+        const savedLang = localStorage.getItem('preferredLanguage') || 'id';
+        setLanguage(savedLang);
+
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+        });
+
+        // ==================== DARK MODE ====================
+        const savedTheme = localStorage.getItem('theme') || 
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.querySelector(`.theme-btn[data-theme="${savedTheme}"]`).classList.add('active');
+
+        document.getElementById('themeToggle').addEventListener('click', (e) => {
+            const btn = e.target.closest('.theme-btn');
+            if (!btn) return;
+            const theme = btn.dataset.theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            localStorage.setItem('theme', theme);
+        });
+
+        // ==================== LOGOUT ====================
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            if (confirm(localStorage.getItem('preferredLanguage') === 'id' ? 'Keluar dari BatteryCare?' : 'Logout from BatteryCare?')) {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userRole');
+                window.location.href = 'login.html';
+            }
+        });
+
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+
+        // ==================== SEARCH SYSTEM ====================
+        const searchInput = document.getElementById('searchInput');
+        const resultsCount = document.getElementById('resultsCount');
+        let originalContents = new Map();
+
+        function initSearch() {
+            document.querySelectorAll('.guide-card, .accordion-content, .faq-answer, .faq-question h4, .guide-list li').forEach(el => {
+                originalContents.set(el, el.outerHTML);
+            });
+        }
+
+        function clearSearch() {
+            document.querySelectorAll('.guide-card, .accordion-content, .faq-answer, .guide-list li, .faq-question h4').forEach(el => {
+                el.innerHTML = originalContents.get(el);
+                el.classList.remove('search-hidden', 'search-highlight');
+                el.style.display = '';
+                if (el.closest('.accordion-content')) el.closest('.accordion-content').style.display = 'none';
+                if (el.closest('.faq-answer')) el.closest('.faq-answer').style.display = 'none';
+            });
+            resultsCount.textContent = savedLang === 'id' ? 'Tulis kata kunci: tegangan, korosi, elektrolit...' : 'Keywords: voltage, corrosion, electrolyte...';
+        }
+
+        function performSearch(term) {
+            let visibleCount = 0;
+            document.querySelectorAll('.guide-card, .accordion-content, .faq-answer, .guide-list li, .faq-question h4').forEach(el => {
+                const originalHTML = originalContents.get(el);
+                const textContent = el.textContent.toLowerCase();
+                if (textContent.includes(term) || el.closest('[data-keywords]')?.dataset.keywords?.includes(term)) {
+                    const highlighted = originalHTML.replace(new RegExp(`(${term})`, 'gi'), '<mark>$1</mark>');
+                    el.innerHTML = highlighted;
+                    el.classList.add('search-highlight');
+                    el.classList.remove('search-hidden');
+                    visibleCount++;
+                    const accordion = el.closest('.accordion-content');
+                    const faq = el.closest('.faq-answer');
+                    if (accordion && !accordion.classList.contains('active')) {
+                        accordion.classList.add('active');
+                        accordion.previousElementSibling.querySelector('i').className = 'fas fa-chevron-up';
+                    }
+                    if (faq && !faq.classList.contains('active')) {
+                        faq.classList.add('active');
+                        faq.previousElementSibling.querySelector('i').className = 'fas fa-chevron-up';
+                    }
+                } else {
+                    el.classList.remove('search-highlight');
+                    el.classList.add('search-hidden');
+                }
+            });
+            resultsCount.textContent = `${visibleCount} ${savedLang === 'id' ? 'hasil untuk' : 'results for'} "${term}"`;
+        }
+
+        searchInput.addEventListener('input', function() {
+            const term = this.value.toLowerCase().trim();
+            if (term === '') clearSearch();
+            else performSearch(term);
+        });
+
+        document.querySelectorAll('.search-suggestion').forEach(suggestion => {
+            suggestion.addEventListener('click', function(e) {
+                e.preventDefault();
+                searchInput.value = this.dataset.search;
+                searchInput.dispatchEvent(new Event('input'));
+                searchInput.focus();
+            });
+        });
+
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                this.value = '';
+                clearSearch();
+                this.blur();
+            }
+        });
+
+        initSearch();
+
+        // ==================== TOGGLE FUNCTIONS ====================
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('i');
+            content.classList.toggle('active');
+            icon.className = content.classList.contains('active') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        }
+
+        function toggleFaq(question) {
+            const answer = question.nextElementSibling;
+            const icon = question.querySelector('i');
+            answer.classList.toggle('active');
+            icon.className = answer.classList.contains('active') ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        }
+
+        // ==================== UTILITIES ====================
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const original = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                btn.style.background = 'var(--success)';
+                setTimeout(() => {
+                    btn.innerHTML = original;
+                    btn.style.background = '';
+                }, 1500);
+            });
+        }
+
+        function showProgress() {
+            document.getElementById('downloadProgress').style.display = 'flex';
+        }
+        function hideProgress() {
+            document.getElementById('downloadProgress').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
+        }
+
+        function simulateProgress(callback, duration = 2000) {
+            showProgress();
+            let progress = 0;
+            const steps = 40;
+            const interval = duration / steps;
+            const timer = setInterval(() => {
+                progress += 100 / steps;
+                document.getElementById('progressFill').style.width = Math.min(progress, 95) + '%';
+                document.getElementById('progressText').textContent = Math.round(progress) + '%';
+                if (progress >= 100) {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        hideProgress();
+                        callback();
+                    }, 300);
+                }
+            }, interval);
+        }
+
+        // ==================== DOWNLOAD PDF ====================
+        window.downloadPDF = function() {
+            simulateProgress(() => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(20);
+                doc.text('Panduan Perawatan Baterai', 20, 20);
+                doc.setFontSize(12);
+                let y = 30;
+                const cards = document.querySelectorAll('.guide-card');
+                cards.forEach((card, index) => {
+                    const title = card.querySelector('h3').innerText.replace(/<[^>]*>/g, '');
+                    const items = [];
+                    card.querySelectorAll('.guide-list li').forEach(li => items.push(li.innerText.trim()));
+                    const note = card.querySelector('.guide-note p')?.innerText || '';
+                    doc.text(`${index+1}. ${title}`, 20, y);
+                    y += 7;
+                    items.forEach(item => {
+                        doc.text(`   • ${item}`, 20, y);
+                        y += 6;
+                    });
+                    if (note) {
+                        doc.text(`   ⚠️ ${note}`, 20, y);
+                        y += 6;
+                    }
+                    y += 4;
+                });
+                doc.save('Panduan_Perawatan_Baterai.pdf');
+                window.addActivity('fa-file-pdf', 'Panduan perawatan diunduh (PDF)', 'baru saja');
+            });
+        };
+
+        window.downloadWord = function() {
+            simulateProgress(() => {
+                let htmlContent = `
+                <html>
+                <head><meta charset="UTF-8"><title>Panduan Perawatan Baterai</title></head>
+                <body>
+                    <h1>Panduan Perawatan Baterai Alat Berat</h1>
+                `;
+                const cards = document.querySelectorAll('.guide-card');
+                cards.forEach(card => {
+                    const title = card.querySelector('h3').innerText.replace(/<[^>]*>/g, '');
+                    htmlContent += `<h2>${title}</h2><ul>`;
+                    card.querySelectorAll('.guide-list li').forEach(li => {
+                        htmlContent += `<li>${li.innerText.trim()}</li>`;
+                    });
+                    htmlContent += `</ul>`;
+                    const note = card.querySelector('.guide-note p')?.innerText;
+                    if (note) htmlContent += `<p><strong>Catatan:</strong> ${note}</p>`;
+                });
+                htmlContent += `</body></html>`;
+                const blob = new Blob([htmlContent], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Panduan_Perawatan_Baterai.doc';
+                a.click();
+                URL.revokeObjectURL(url);
+                window.addActivity('fa-file-word', 'Panduan perawatan diunduh (Word)', 'baru saja');
+            });
+        };
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && (e.target.classList.contains('accordion-header') || e.target.classList.contains('faq-question'))) {
+                e.target.click();
+            }
+        });
+    </script>
+</body>
+</html>

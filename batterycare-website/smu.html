@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BatteryCare - SMU Tracker Pro</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS untuk Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- jsPDF & AutoTable untuk PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS (sama seperti sebelumnya) ===== */
+        :root {
+            --primary: #1e3c72;
+            --primary-light: #2a4a8a;
+            --primary-soft: #eef2f9;
+            --secondary: #566573;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafc;
+            --bg-tertiary: #f2f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+            --border-light: #e9edf2;
+            --border-focus: #a5c0e3;
+            --shadow-sm: 0 2px 4px rgba(0, 20, 50, 0.05);
+            --shadow-md: 0 8px 20px rgba(0, 20, 60, 0.08);
+            --shadow-lg: 0 20px 40px -10px rgba(0, 30, 70, 0.15);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+        /* HEADER */
+        .header { padding: 48px 0 24px; margin-bottom: 40px; border-bottom: 1px solid var(--border-light); }
+        .header-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .brand { display: flex; align-items: center; gap: 16px; }
+        .brand-icon { width: 56px; height: 56px; background: linear-gradient(145deg, var(--primary), var(--primary-light)); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.8rem; box-shadow: var(--shadow-md); }
+        .brand-text h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; color: var(--primary); line-height: 1.2; }
+        .brand-text p { font-size: 1rem; color: var(--text-tertiary); margin-top: 4px; }
+        .back-btn, .logout-btn { background: transparent; border: 1.5px solid var(--border-light); color: var(--text-secondary); padding: 12px 24px; border-radius: var(--radius-md); font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .back-btn:hover, .logout-btn:hover { background: var(--primary-soft); border-color: var(--primary-light); color: var(--primary); }
+        .header-actions { display: flex; gap: 12px; }
+
+        /* PAGE TITLE */
+        .page-title { margin-bottom: 32px; }
+        .page-title h2 { font-size: 2rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
+        .page-title p { color: var(--text-tertiary); font-size: 1rem; }
+
+        /* FORM SECTION */
+        .form-section { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); margin-bottom: 40px; }
+        .form-section h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .form-group { margin-bottom: 0; }
+        .form-label { display: block; font-weight: 500; color: var(--text-secondary); margin-bottom: 10px; font-size: 0.9rem; letter-spacing: 0.3px; }
+        .form-label i { color: var(--primary); margin-right: 8px; }
+        .form-control { width: 100%; padding: 16px 18px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); font-size: 0.95rem; background: var(--bg-secondary); transition: all 0.2s; font-family: inherit; }
+        .form-control:focus { outline: none; border-color: var(--primary-light); background: var(--bg-primary); box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1); }
+        /* Stepper */
+        .stepper-group { display: flex; align-items: center; gap: 8px; }
+        .stepper-btn { background: var(--primary-soft); border: 1.5px solid var(--border-light); color: var(--primary); width: 48px; height: 48px; border-radius: var(--radius-md); font-size: 1.5rem; font-weight: 600; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
+        .stepper-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        .jam-display { background: var(--primary-soft); border-radius: var(--radius-md); padding: 16px 24px; text-align: center; font-size: 1.2rem; font-weight: 600; color: var(--primary); margin-top: 16px; }
+
+        /* BUTTONS */
+        .btn { padding: 12px 24px; border: none; border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid transparent; white-space: nowrap; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .btn-outline { background: transparent; border-color: var(--border-light); color: var(--text-secondary); }
+        .btn-outline:hover { background: var(--primary-soft); border-color: var(--primary-light); color: var(--primary); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #0ea271; }
+        .btn-sm { padding: 10px 18px; font-size: 0.85rem; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* STATS GRID */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: linear-gradient(145deg, var(--primary), var(--primary-light)); color: white; padding: 28px 20px; border-radius: var(--radius-lg); text-align: center; box-shadow: var(--shadow-md); }
+        .stat-card h3 { font-size: 2.2rem; font-weight: 700; line-height: 1.2; }
+        .stat-card p { font-size: 1rem; opacity: 0.9; margin-top: 8px; }
+
+        /* CHART */
+        .chart-container { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 40px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); }
+        .chart-container h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        canvas { max-height: 300px; width: 100%; }
+
+        /* FILTER SECTION */
+        .filter-section { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end; }
+        .filter-group { flex: 1 1 200px; }
+        .filter-group label { display: block; font-weight: 500; color: var(--text-secondary); margin-bottom: 8px; }
+        .filter-group input { width: 100%; padding: 12px; border: 1.5px solid var(--border-light); border-radius: var(--radius-md); }
+
+        /* TABLE */
+        .table-container { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-md); border: 1px solid var(--border-light); overflow-x: auto; }
+        .table-container h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--primary-soft); color: var(--text-primary); font-weight: 600; padding: 16px; text-align: left; }
+        td { padding: 16px; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); }
+        .badge { background: var(--primary-soft); color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .action-btns { display: flex; gap: 8px; }
+        .action-btn { background: transparent; border: none; color: var(--text-tertiary); cursor: pointer; font-size: 1rem; padding: 4px; }
+        .action-btn:hover { color: var(--primary); }
+
+        /* PAGINATION */
+        .pagination { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+        .page-btn { padding: 8px 16px; border: 1px solid var(--border-light); background: var(--bg-primary); border-radius: var(--radius-sm); cursor: pointer; }
+        .page-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* TOAST */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 10000; }
+        .toast { background: var(--primary); color: white; padding: 16px 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* MODAL */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(5px); align-items: center; justify-content: center; z-index: 10001; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-primary); border-radius: var(--radius-lg); padding: 32px; max-width: 500px; width: 90%; box-shadow: var(--shadow-lg); }
+        .modal-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 16px; }
+        .modal-body { margin-bottom: 24px; }
+        .modal-actions { display: flex; gap: 16px; justify-content: flex-end; }
+
+        /* DOWNLOAD PROGRESS */
+        #downloadProgress { display: none; position: fixed; top: 20px; right: 20px; background: var(--primary); color: white; padding: 16px 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); z-index: 9999; font-weight: 600; }
+
+        /* DARK MODE TOGGLE */
+        .theme-toggle, .lang-selector { background: var(--bg-primary); border: 1.5px solid var(--border-light); border-radius: 40px; padding: 4px; display: flex; gap: 4px; margin-left: 8px; }
+        .theme-btn, .lang-btn { background: transparent; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; color: var(--text-secondary); transition: all 0.2s; }
+        .lang-btn { width: auto; padding: 0 12px; border-radius: 40px; font-weight: 600; }
+        .theme-btn.active, .lang-btn.active { background: var(--primary); color: white; }
+        [data-theme="dark"] { --primary: #0f172a; --primary-light: #1e293b; --primary-soft: #334155; --bg-primary: #1e293b; --bg-secondary: #0f172a; --bg-tertiary: #020617; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --text-tertiary: #94a3b8; --border-light: #334155; }
+
+        /* FOOTER */
+        .footer { text-align: center; padding: 32px 0 20px; color: var(--text-tertiary); font-size: 0.9rem; border-top: 1px solid var(--border-light); margin-top: 40px; }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 20px; }
+            .brand-text h1 { font-size: 2rem; }
+            .header-actions { flex-direction: column; width: 100%; }
+            .back-btn, .logout-btn { width: 100%; justify-content: center; }
+            .stepper-group { flex-wrap: wrap; }
+            .filter-section { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER dengan Dark Mode & Language Toggle -->
+        <div class="header">
+            <div class="header-content">
+                <div class="brand">
+                    <div class="brand-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="brand-text">
+                        <h1 data-i18n="brandName">BatteryCare</h1>
+                        <p data-i18n="brandTag">SMU Tracker Pro</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <div class="lang-selector">
+                        <button class="lang-btn active" data-lang="id">ID</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                    </div>
+                    <div class="theme-toggle" id="themeToggle">
+                        <button class="theme-btn active" data-theme="light" title="Light Mode"><i class="fas fa-sun"></i></button>
+                        <button class="theme-btn" data-theme="dark" title="Dark Mode"><i class="fas fa-moon"></i></button>
+                    </div>
+                    <a href="index.html" class="back-btn" data-i18n="back">Beranda</a>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE TITLE -->
+        <div class="page-title">
+            <h2 data-i18n="title">Service Meter Unit (SMU) Tracker</h2>
+            <p data-i18n="subtitle">Pantau jam operasi alat berat dan jadwal perawatan</p>
+        </div>
+
+        <!-- FORM INPUT + EXPORT BUTTONS -->
+        <div class="form-section">
+            <h3><i class="fas fa-edit"></i> <span data-i18n="formTitle">Input Data SMU</span></h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-calendar-alt"></i> <span data-i18n="date">Tanggal</span></label>
+                    <input type="date" id="tanggal" class="form-control" value="2025-06-10">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-hourglass-start"></i> <span data-i18n="start">SMU Awal</span></label>
+                    <input type="number" id="smuAwal" class="form-control" value="2450">
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-hourglass-end"></i> <span data-i18n="end">SMU Akhir</span></label>
+                    <div class="stepper-group">
+                        <button class="stepper-btn" onclick="changeSmu(-1)">−</button>
+                        <input type="number" id="smuAkhir" class="form-control" value="2458">
+                        <button class="stepper-btn" onclick="changeSmu(1)">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="jam-display" id="jamDisplay"><span data-i18n="jam">Jam Operasi:</span> <strong>8 jam</strong></div>
+            <div style="display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap; align-items: center;">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" id="resetFormBtn" data-i18n="reset">Reset</button>
+                    <button class="btn btn-primary" id="simpanBtn"><i class="fas fa-save"></i> <span data-i18n="save">Simpan</span></button>
+                </div>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button class="btn btn-outline btn-sm" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportWord()"><i class="fas fa-file-word"></i> Word</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+                    <button class="btn btn-outline btn-sm" onclick="backupData()"><i class="fas fa-download"></i> <span data-i18n="backup">Backup</span></button>
+                    <input type="file" id="restoreFile" accept=".json" style="display: none;" onchange="restoreData(event)">
+                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFile').click()"><i class="fas fa-upload"></i> <span data-i18n="restore">Restore</span></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATISTIK -->
+        <div class="stats-grid">
+            <div class="stat-card"><h3 id="totalSmu">2.450</h3><p data-i18n="totalSmu">Total SMU</p></div>
+            <div class="stat-card" style="background: linear-gradient(145deg, #10b981, #0d9488);"><h3 id="rataHarian">8.2</h3><p data-i18n="avgDaily">Rata-rata Harian</p></div>
+            <div class="stat-card" style="background: linear-gradient(145deg, #f59e0b, #d97706);"><h3 id="proyeksiMaintenance">350</h3><p data-i18n="toMaintenance">SMU Menuju Maintenance</p></div>
+            <div class="stat-card" style="background: linear-gradient(145deg, #64748b, #475569);"><h3 id="smuBulanIni">620</h3><p data-i18n="monthly">SMU Bulan Ini</p></div>
+            <div class="stat-card" style="background: linear-gradient(145deg, #8b5cf6, #7c3aed);"><h3 id="utilization">78%</h3><p data-i18n="utilization">Utilization Rate</p></div>
+            <div class="stat-card" style="background: linear-gradient(145deg, #06b6d4, #0891b2);"><h3 id="nextService">45 hari</h3><p data-i18n="nextService">Next Service</p></div>
+        </div>
+
+        <!-- GRAFIK SMU HARIAN -->
+        <div class="chart-container">
+            <h3><i class="fas fa-chart-line"></i> <span data-i18n="chartTitle">Tren SMU 7 Hari Terakhir</span></h3>
+            <canvas id="smuChart"></canvas>
+        </div>
+
+        <!-- FILTER TANGGAL -->
+        <div class="filter-section">
+            <div class="filter-group">
+                <label data-i18n="filterStart">Dari Tanggal</label>
+                <input type="date" id="filterStart" class="form-control">
+            </div>
+            <div class="filter-group">
+                <label data-i18n="filterEnd">Sampai Tanggal</label>
+                <input type="date" id="filterEnd" class="form-control">
+            </div>
+            <div class="filter-group">
+                <button class="btn btn-primary" onclick="applyFilter()" data-i18n="applyFilter">Terapkan</button>
+                <button class="btn btn-outline" onclick="resetFilter()" data-i18n="resetFilter">Reset</button>
+            </div>
+        </div>
+
+        <!-- TABEL RIWAYAT SMU (dengan tombol edit/hapus) -->
+        <div class="table-container">
+            <h3><i class="fas fa-history"></i> <span data-i18n="history">Riwayat SMU Harian</span></h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th data-i18n="tableDate">Tanggal</th>
+                        <th data-i18n="tableStart">SMU Awal</th>
+                        <th data-i18n="tableEnd">SMU Akhir</th>
+                        <th data-i18n="tableHours">Jam Operasi</th>
+                        <th data-i18n="tableNote">Catatan</th>
+                        <th data-i18n="tableAction">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="riwayatTable"></tbody>
+            </table>
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer"><p>© 2026 BatteryCare – All rights reserved</p></div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- MODAL KONFIRMASI HAPUS -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <h3 class="modal-title" data-i18n="confirmDelete">Konfirmasi Hapus</h3>
+            <div class="modal-body" data-i18n="deleteMsg">Apakah Anda yakin ingin menghapus data ini?</div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="cancelDelete" data-i18n="cancel">Batal</button>
+                <button class="btn btn-danger" id="confirmDelete" data-i18n="delete">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOWNLOAD PROGRESS -->
+    <div id="downloadProgress"><i class="fas fa-spinner fa-spin"></i> <span id="progressText">Mempersiapkan...</span></div>
+
+    <script>
+        (function() {
+            // ================== CEK LOGIN ==================
+            if (!localStorage.getItem('isLoggedIn')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // ================== I18N TRANSLATIONS ==================
+            const translations = {
+                id: {
+                    brandName: 'BatteryCare',
+                    brandTag: 'SMU Tracker Pro',
+                    back: 'Beranda',
+                    logout: 'Keluar',
+                    title: 'Service Meter Unit (SMU) Tracker',
+                    subtitle: 'Pantau jam operasi alat berat dan jadwal perawatan',
+                    formTitle: 'Input Data SMU',
+                    date: 'Tanggal',
+                    start: 'SMU Awal',
+                    end: 'SMU Akhir',
+                    jam: 'Jam Operasi:',
+                    reset: 'Reset',
+                    save: 'Simpan',
+                    backup: 'Backup',
+                    restore: 'Restore',
+                    totalSmu: 'Total SMU',
+                    avgDaily: 'Rata-rata Harian',
+                    toMaintenance: 'SMU Menuju Maintenance',
+                    monthly: 'SMU Bulan Ini',
+                    utilization: 'Utilization Rate',
+                    nextService: 'Next Service',
+                    chartTitle: 'Tren SMU 7 Hari Terakhir',
+                    history: 'Riwayat SMU Harian',
+                    tableDate: 'Tanggal',
+                    tableStart: 'SMU Awal',
+                    tableEnd: 'SMU Akhir',
+                    tableHours: 'Jam',
+                    tableNote: 'Catatan',
+                    tableAction: 'Aksi',
+                    filterStart: 'Dari Tanggal',
+                    filterEnd: 'Sampai Tanggal',
+                    applyFilter: 'Terapkan',
+                    resetFilter: 'Reset',
+                    confirmDelete: 'Konfirmasi Hapus',
+                    deleteMsg: 'Apakah Anda yakin ingin menghapus data ini?',
+                    cancel: 'Batal',
+                    delete: 'Hapus',
+                    edit: 'Edit',
+                    deleteTitle: 'Hapus Data',
+                    successSave: 'Data berhasil disimpan',
+                    successDelete: 'Data berhasil dihapus',
+                    successEdit: 'Data berhasil diperbarui',
+                    errorDate: 'SMU Akhir harus lebih besar dari SMU Awal',
+                    errorFill: 'Semua field harus diisi',
+                },
+                en: {
+                    brandName: 'BatteryCare',
+                    brandTag: 'SMU Tracker Pro',
+                    back: 'Dashboard',
+                    logout: 'Logout',
+                    title: 'Service Meter Unit (SMU) Tracker',
+                    subtitle: 'Monitor equipment operating hours and maintenance schedules',
+                    formTitle: 'Input SMU Data',
+                    date: 'Date',
+                    start: 'Start SMU',
+                    end: 'End SMU',
+                    jam: 'Operating Hours:',
+                    reset: 'Reset',
+                    save: 'Save',
+                    backup: 'Backup',
+                    restore: 'Restore',
+                    totalSmu: 'Total SMU',
+                    avgDaily: 'Daily Average',
+                    toMaintenance: 'SMU to Maintenance',
+                    monthly: 'Monthly SMU',
+                    utilization: 'Utilization Rate',
+                    nextService: 'Next Service',
+                    chartTitle: 'Last 7 Days SMU Trend',
+                    history: 'Daily SMU History',
+                    tableDate: 'Date',
+                    tableStart: 'Start SMU',
+                    tableEnd: 'End SMU',
+                    tableHours: 'Hours',
+                    tableNote: 'Note',
+                    tableAction: 'Action',
+                    filterStart: 'From Date',
+                    filterEnd: 'To Date',
+                    applyFilter: 'Apply',
+                    resetFilter: 'Reset',
+                    confirmDelete: 'Confirm Delete',
+                    deleteMsg: 'Are you sure you want to delete this data?',
+                    cancel: 'Cancel',
+                    delete: 'Delete',
+                    edit: 'Edit',
+                    deleteTitle: 'Delete Data',
+                    successSave: 'Data saved successfully',
+                    successDelete: 'Data deleted successfully',
+                    successEdit: 'Data updated successfully',
+                    errorDate: 'End SMU must be greater than Start SMU',
+                    errorFill: 'All fields are required',
+                }
+            };
+
+            let currentLang = localStorage.getItem('preferredLanguage') || 'id';
+
+            function setLanguage(lang) {
+                localStorage.setItem('preferredLanguage', lang);
+                currentLang = lang;
+                document.documentElement.lang = lang;
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (translations[lang] && translations[lang][key]) {
+                        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                            el.placeholder = translations[lang][key];
+                        } else {
+                            el.innerText = translations[lang][key];
+                        }
+                    }
+                });
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.lang === lang);
+                });
+            }
+
+            setLanguage(currentLang);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+            });
+
+            // ================== DARK MODE ==================
+            const savedTheme = localStorage.getItem('theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.querySelector(`.theme-btn[data-theme="${savedTheme}"]`).classList.add('active');
+
+            document.getElementById('themeToggle').addEventListener('click', (e) => {
+                const btn = e.target.closest('.theme-btn');
+                if (!btn) return;
+                const theme = btn.dataset.theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                localStorage.setItem('theme', theme);
+            });
+
+            // ================== LOGOUT ==================
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                if (confirm(translations[currentLang].logoutConfirmMsg || 'Logout?')) {
+                    localStorage.removeItem('isLoggedIn');
+                    localStorage.removeItem('userRole');
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // ================== PERSISTENSI DATA SMU ==================
+            const STORAGE_KEY = 'smuData';
+            function loadData() {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try { riwayatData = JSON.parse(saved); } catch(e) { console.error('Gagal load data'); }
+                }
+            }
+            function saveData() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(riwayatData));
+            }
+
+            let riwayatData = [
+                { tanggal: '2025-06-09', awal: 2442, akhir: 2450, jam: 8, catatan: 'Normal' },
+                { tanggal: '2025-06-08', awal: 2434, akhir: 2442, jam: 8, catatan: 'Normal' },
+                { tanggal: '2025-06-07', awal: 2426, akhir: 2434, jam: 8, catatan: 'Normal' },
+                { tanggal: '2025-06-06', awal: 2419, akhir: 2426, jam: 7, catatan: 'Normal' },
+                { tanggal: '2025-06-05', awal: 2411, akhir: 2419, jam: 8, catatan: 'Normal' },
+            ];
+            loadData();
+
+            // ================== CHART ==================
+            const ctx = document.getElementById('smuChart').getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: riwayatData.slice(0,7).map(d => d.tanggal.slice(5)).reverse(),
+                    datasets: [{
+                        label: 'SMU Akhir',
+                        data: riwayatData.slice(0,7).map(d => d.akhir).reverse(),
+                        borderColor: '#1e3c72',
+                        backgroundColor: 'rgba(30,60,114,0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#1e3c72'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // ================== AUTO-CALC JAM OPERASI ==================
+            function hitungJam() {
+                const awal = parseInt(document.getElementById('smuAwal').value) || 0;
+                const akhir = parseInt(document.getElementById('smuAkhir').value) || 0;
+                const jam = akhir - awal;
+                document.getElementById('jamDisplay').innerHTML = `<span data-i18n="jam">Jam Operasi:</span> <strong>${jam} jam</strong>`;
+                setLanguage(currentLang); // refresh teks terjemahan di jamDisplay
+                return jam;
+            }
+            document.getElementById('smuAwal').addEventListener('input', hitungJam);
+            document.getElementById('smuAkhir').addEventListener('input', hitungJam);
+
+            window.changeSmu = function(step) {
+                const input = document.getElementById('smuAkhir');
+                let val = parseInt(input.value) || 0;
+                input.value = val + step;
+                hitungJam();
+            };
+
+            // ================== TOAST ==================
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-exclamation-triangle'}"></i> ${message}`;
+                document.getElementById('toastContainer').appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            // ================== PAGINATION & FILTER ==================
+            let currentPage = 1;
+            const rowsPerPage = 10;
+            let filteredData = [...riwayatData];
+
+            function applyFilter() {
+                const start = document.getElementById('filterStart').value;
+                const end = document.getElementById('filterEnd').value;
+                filteredData = riwayatData.filter(item => {
+                    if (start && item.tanggal < start) return false;
+                    if (end && item.tanggal > end) return false;
+                    return true;
+                });
+                currentPage = 1;
+                renderTabel();
+                renderPagination();
+            }
+
+            function resetFilter() {
+                document.getElementById('filterStart').value = '';
+                document.getElementById('filterEnd').value = '';
+                filteredData = [...riwayatData];
+                currentPage = 1;
+                renderTabel();
+                renderPagination();
+            }
+
+            function renderPagination() {
+                const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+                const pagination = document.getElementById('pagination');
+                pagination.innerHTML = '';
+                for (let i = 1; i <= totalPages; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                    btn.innerText = i;
+                    btn.onclick = () => {
+                        currentPage = i;
+                        renderTabel();
+                        renderPagination();
+                    };
+                    pagination.appendChild(btn);
+                }
+            }
+
+            function renderTabel() {
+                const tbody = document.getElementById('riwayatTable');
+                tbody.innerHTML = '';
+                const start = (currentPage - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+                const pageData = filteredData.slice(start, end);
+                pageData.forEach((item) => {
+                    // Cari indeks asli di riwayatData (untuk edit/hapus)
+                    const originalIndex = riwayatData.findIndex(d => 
+                        d.tanggal === item.tanggal && d.awal === item.awal && d.akhir === item.akhir
+                    );
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${item.tanggal}</td>
+                        <td>${item.awal}</td>
+                        <td>${item.akhir}</td>
+                        <td><strong>${item.jam}</strong> jam</td>
+                        <td><span class="badge">${item.catatan}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn" onclick="editData(${originalIndex})" title="${translations[currentLang].edit}"><i class="fas fa-edit"></i></button>
+                                <button class="action-btn" onclick="deleteData(${originalIndex})" title="${translations[currentLang].delete}"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function editData(index) {
+                const item = riwayatData[index];
+                document.getElementById('tanggal').value = item.tanggal;
+                document.getElementById('smuAwal').value = item.awal;
+                document.getElementById('smuAkhir').value = item.akhir;
+                hitungJam();
+                // Hapus data lama
+                riwayatData.splice(index, 1);
+                saveData();
+                resetFilter();
+                showToast(translations[currentLang].successEdit, 'success');
+            }
+
+            // Modal hapus
+            const deleteModal = document.getElementById('deleteModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+            let deleteIndex = null;
+
+            function deleteData(index) {
+                deleteIndex = index;
+                deleteModal.classList.add('active');
+            }
+
+            cancelDelete.addEventListener('click', () => {
+                deleteModal.classList.remove('active');
+                deleteIndex = null;
+            });
+
+            confirmDelete.addEventListener('click', () => {
+                if (deleteIndex !== null) {
+                    riwayatData.splice(deleteIndex, 1);
+                    saveData();
+                    resetFilter();
+                    updateStats();
+                    updateChart();
+                    showToast(translations[currentLang].successDelete, 'success');
+                }
+                deleteModal.classList.remove('active');
+                deleteIndex = null;
+            });
+
+            // Simpan data
+            document.getElementById('simpanBtn').addEventListener('click', function() {
+                const tanggal = document.getElementById('tanggal').value;
+                const awal = parseInt(document.getElementById('smuAwal').value);
+                const akhir = parseInt(document.getElementById('smuAkhir').value);
+                if (!tanggal || isNaN(awal) || isNaN(akhir)) {
+                    showToast(translations[currentLang].errorFill, 'error');
+                    return;
+                }
+                if (akhir <= awal) {
+                    showToast(translations[currentLang].errorDate, 'error');
+                    return;
+                }
+                const jam = akhir - awal;
+                const catatan = jam > 10 ? 'Lembur' : 'Normal';
+                const newData = { tanggal, awal, akhir, jam, catatan };
+                riwayatData.unshift(newData);
+                if (riwayatData.length > 100) riwayatData.pop(); // batasi
+                saveData();
+                resetFilter();
+                updateStats();
+                updateChart();
+                document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+                document.getElementById('smuAwal').value = akhir;
+                document.getElementById('smuAkhir').value = akhir + 8;
+                hitungJam();
+                showToast(translations[currentLang].successSave, 'success');
+            });
+
+            document.getElementById('resetFormBtn').addEventListener('click', function() {
+                const last = riwayatData[0]?.akhir || 2450;
+                document.getElementById('tanggal').value = new Date().toISOString().split('T')[0];
+                document.getElementById('smuAwal').value = last;
+                document.getElementById('smuAkhir').value = last + 8;
+                hitungJam();
+            });
+
+            function updateStats() {
+                const totalJam = riwayatData.reduce((sum, item) => sum + item.jam, 0);
+                const rata = (totalJam / riwayatData.length).toFixed(1);
+                const totalSmu = riwayatData[0]?.akhir || 0;
+                document.getElementById('totalSmu').innerText = totalSmu;
+                document.getElementById('rataHarian').innerText = rata;
+                document.getElementById('smuBulanIni').innerText = totalSmu - (riwayatData[riwayatData.length-1]?.awal || 0);
+                
+                const util = ((totalJam / riwayatData.length) / 24 * 100).toFixed(0);
+                document.getElementById('utilization').innerText = util + '%';
+                
+                const sisa = 3000 - totalSmu;
+                if (sisa > 0) {
+                    const hariEstimasi = Math.ceil(sisa / rata);
+                    document.getElementById('nextService').innerText = hariEstimasi + (currentLang === 'id' ? ' hari' : ' days');
+                } else {
+                    document.getElementById('nextService').innerText = currentLang === 'id' ? 'Segera Service!' : 'Service Now!';
+                }
+                document.getElementById('proyeksiMaintenance').innerText = sisa > 0 ? sisa : 0;
+                
+                if (totalSmu > 2900 && totalSmu < 3100) {
+                    showToast(`Segera lakukan maintenance! SMU ${totalSmu}`, 'warning');
+                }
+            }
+
+            function updateChart() {
+                chart.data.labels = riwayatData.slice(0,7).map(d => d.tanggal.slice(5)).reverse();
+                chart.data.datasets[0].data = riwayatData.slice(0,7).map(d => d.akhir).reverse();
+                chart.update('active');
+            }
+
+            // ================== EXPORT FUNCTIONS ==================
+            function showProgress(text) {
+                document.getElementById('downloadProgress').style.display = 'block';
+                document.getElementById('progressText').textContent = text;
+            }
+            function hideProgress() {
+                document.getElementById('downloadProgress').style.display = 'none';
+            }
+
+            function exportPDF() {
+                showProgress('📄 Membuat PDF...');
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                doc.setFontSize(18);
+                doc.text('Laporan SMU BatteryCare', 14, 16);
+                doc.setFontSize(10);
+                doc.text(`Dicetak: ${new Date().toLocaleDateString()}`, 14, 24);
+                const tableData = filteredData.map(d => [d.tanggal, d.awal, d.akhir, d.jam, d.catatan]);
+                doc.autoTable({
+                    head: [['Tanggal', 'SMU Awal', 'SMU Akhir', 'Jam', 'Catatan']],
+                    body: tableData,
+                    startY: 30,
+                    theme: 'striped',
+                    headStyles: { fillColor: [30, 60, 114] }
+                });
+                doc.save('smu_report.pdf');
+                hideProgress();
+            }
+
+            function exportWord() {
+                showProgress('📝 Membuat Word...');
+                let htmlContent = `
+                <html>
+                <head><meta charset="UTF-8"><title>Laporan SMU</title></head>
+                <body>
+                    <h1>Laporan SMU - BatteryCare</h1>
+                    <p>Dicetak: ${new Date().toLocaleDateString()}</p>
+                    <table border="1" cellpadding="5" style="border-collapse: collapse; width:100%;">
+                        <tr style="background:#1e3c72; color:white;">
+                            <th>Tanggal</th><th>SMU Awal</th><th>SMU Akhir</th><th>Jam</th><th>Catatan</th>
+                        </tr>
+                `;
+                filteredData.forEach(d => {
+                    htmlContent += `<tr><td>${d.tanggal}</td><td>${d.awal}</td><td>${d.akhir}</td><td>${d.jam}</td><td>${d.catatan}</td></tr>`;
+                });
+                htmlContent += `</table></body></html>`;
+                const blob = new Blob([htmlContent], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'smu_report.doc';
+                a.click();
+                URL.revokeObjectURL(url);
+                hideProgress();
+            }
+
+            function exportExcel() {
+                showProgress('📊 Membuat Excel...');
+                const wsData = [
+                    ['Tanggal', 'SMU Awal', 'SMU Akhir', 'Jam Operasi', 'Catatan'],
+                    ...filteredData.map(d => [d.tanggal, d.awal, d.akhir, d.jam, d.catatan])
+                ];
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+                XLSX.utils.book_append_sheet(wb, ws, 'SMU');
+                XLSX.writeFile(wb, 'smu_report.xlsx');
+                hideProgress();
+            }
+
+            function backupData() {
+                const dataStr = JSON.stringify(riwayatData, null, 2);
+                const blob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'smu_backup.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+
+            function restoreData(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (Array.isArray(data)) {
+                            riwayatData = data;
+                            saveData();
+                            resetFilter();
+                            updateStats();
+                            updateChart();
+                            showToast('✅ Data berhasil direstore!', 'success');
+                        }
+                    } catch(err) {
+                        showToast('File tidak valid', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                document.getElementById('restoreFile').value = '';
+            }
+
+            // Ekspor fungsi ke global agar bisa dipanggil dari onclick HTML
+            window.applyFilter = applyFilter;
+            window.resetFilter = resetFilter;
+            window.editData = editData;
+            window.deleteData = deleteData;
+            window.exportPDF = exportPDF;
+            window.exportWord = exportWord;
+            window.exportExcel = exportExcel;
+            window.backupData = backupData;
+            window.restoreData = restoreData;
+
+            // Inisialisasi
+            resetFilter();
+            updateStats();
+            hitungJam();
+            updateChart();
+        })();
+    </script>
+</body>
+</html>

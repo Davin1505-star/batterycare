@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏭 BatteryCare ENTERPRISE - Dashboard</title>
+    
+    <!-- PWA & Meta -->
+    <meta name="theme-color" content="#1e3c72">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Core Colors */
+            --primary: #1e3c72; --primary-lt: #2a4a8a; --primary-dk: #142c52;
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --gradient-primary: linear-gradient(135deg, #1e3c72, #2a4a8a, #3b5998);
+            
+            /* Backgrounds */
+            --bg-hero: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+            --bg-card: rgba(255, 255, 255, 0.92); --bg-glass: rgba(255, 255, 255, 0.75);
+            
+            /* Text */
+            --text-1: #0f172a; --text-2: #475569; --text-3: #64748b;
+            
+            /* Effects */
+            --radius: 20px; --radius-lg: 32px;
+            --shadow-sm: 0 4px 20px rgba(0,0,0,0.06);
+            --shadow-md: 0 20px 60px rgba(0,0,0,0.12);
+            --shadow-lg: 0 40px 100px rgba(0,0,0,0.18);
+            --glass: backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        }
+
+        [data-theme="dark"] {
+            --bg-hero: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            --bg-card: rgba(30, 41, 59, 0.95); --bg-glass: rgba(15, 23, 42, 0.85);
+            --text-1: #f8fafc; --text-2: #cbd5e1; --text-3: #94a3b8;
+            --primary: #60a5fa; --primary-lt: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background: var(--bg-hero); color: var(--text-1); 
+            line-height: 1.6; min-height: 100vh;
+        }
+
+        .container { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+
+        /* HEADER */
+        .header { 
+            padding: 2rem 0; position: sticky; top: 0; z-index: 100;
+            background: var(--bg-glass); border-bottom: 1px solid rgba(255,255,255,0.1);
+            --glass;
+        }
+        .header-inner { 
+            display: flex; align-items: center; justify-content: space-between; 
+            max-width: 1440px; margin: 0 auto; padding: 0 24px;
+            flex-wrap: wrap;
+        }
+        .logo { display: flex; align-items: center; gap: 1rem; }
+        .logo-icon { 
+            width: 72px; height: 72px; background: var(--gradient-primary); 
+            border-radius: 24px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: white; box-shadow: var(--shadow-lg);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100%{ transform: scale(1); } 50%{ transform: scale(1.05); } }
+        .logo h1 { 
+            font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; 
+            background: var(--gradient-primary); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-tag { font-size: 1.1rem; color: var(--text-3); font-weight: 500; margin-top: 0.25rem; }
+
+        .header-controls {
+            display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+        }
+
+        /* User Profile */
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: 2px solid rgba(255,255,255,0.2);
+            --glass;
+        }
+        .profile-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+        .profile-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        .profile-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-1);
+        }
+        .profile-role {
+            font-size: 0.8rem;
+            color: var(--text-3);
+        }
+
+        .theme-toggle { 
+            display: flex; background: var(--bg-card); border-radius: 50px; 
+            padding: 0.5rem; border: 2px solid rgba(255,255,255,0.2); --glass;
+        }
+        .theme-btn { 
+            width: 52px; height: 52px; border-radius: 50%; border: none; 
+            cursor: pointer; font-size: 1.2rem; transition: all 0.3s ease;
+        }
+        .theme-btn.active { background: var(--gradient-primary); color: white; transform: scale(1.1); }
+
+        .lang-selector {
+            background: var(--bg-card); border-radius: 50px; padding: 0.5rem;
+            border: 2px solid rgba(255,255,255,0.2); display: flex; gap: 0.5rem;
+        }
+        .lang-btn {
+            background: transparent; border: none; padding: 0.5rem 1rem;
+            border-radius: 40px; cursor: pointer; font-weight: 600;
+            color: var(--text-2); transition: all 0.2s;
+        }
+        .lang-btn.active {
+            background: var(--gradient-primary); color: white;
+        }
+
+        .status-badge { 
+            background: var(--gradient-primary); color: white; padding: 0.5rem 1.5rem;
+            border-radius: 50px; font-weight: 600; font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        /* HERO */
+        .hero { text-align: center; padding: 4rem 0 2rem; }
+        .hero-title { 
+            font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; 
+            background: linear-gradient(135deg, var(--text-1), var(--text-2));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem; line-height: 1.1;
+        }
+        .hero-subtitle { 
+            font-size: clamp(1.2rem, 3vw, 1.75rem); color: var(--text-3); 
+            max-width: 800px; margin: 0 auto 3rem; font-weight: 400;
+        }
+
+        /* LIVE STATS - REDESIGNED */
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin: 4rem 0;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.2);
+            --glass;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            text-align: left;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-lt);
+        }
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: white;
+            flex-shrink: 0;
+        }
+        .stat-content {
+            flex: 1;
+        }
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: var(--text-3);
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        .stat-trend {
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .stat-trend.positive { color: var(--success); }
+        .stat-trend.negative { color: var(--danger); }
+        .stat-trend i { font-size: 0.7rem; }
+
+        /* Recent Activities */
+        .recent-activities {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.2);
+            --glass;
+        }
+        .activities-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .activities-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .view-all {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .activity-list {
+            list-style: none;
+        }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1rem;
+        }
+        .activity-content {
+            flex: 1;
+        }
+        .activity-text {
+            font-weight: 500;
+            color: var(--text-1);
+        }
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-3);
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255,255,255,0.2);
+            --glass;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        .weather-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .weather-icon {
+            font-size: 3rem;
+            color: var(--primary);
+        }
+        .weather-temp {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-1);
+        }
+        .weather-desc {
+            color: var(--text-3);
+            font-size: 1rem;
+        }
+        .weather-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-2);
+            font-weight: 500;
+        }
+
+        /* NAV CARDS */
+        .nav-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+            gap: 2.5rem; margin: 6rem 0;
+        }
+        .nav-card { 
+            background: var(--bg-card); border-radius: var(--radius-lg); padding: 3.5rem 2.5rem;
+            box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.2); --glass;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none; color: inherit; position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+        }
+        .nav-card::before { 
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.8s; --glass;
+        }
+        .nav-card:hover::before { left: 100%; }
+        .nav-card:hover { transform: translateY(-20px) scale(1.03); box-shadow: var(--shadow-lg); border-color: var(--primary-lt); }
+
+        .nav-icon { 
+            width: 120px; height: 120px; border-radius: 50%; margin-bottom: 2.5rem;
+            display: flex; align-items: center; justify-content: center; font-size: 3.25rem;
+            background: var(--gradient-primary); color: white; box-shadow: var(--shadow-md);
+            transition: all 0.5s ease;
+        }
+        .nav-card:hover .nav-icon { transform: scale(1.15) rotate(5deg); box-shadow: var(--shadow-lg); }
+
+        .nav-title { 
+            font-size: 1.85rem; font-weight: 800; margin-bottom: 1.25rem; 
+            background: var(--gradient-primary); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .nav-desc { color: var(--text-3); line-height: 1.7; font-size: 1.15rem; flex-grow: 1; }
+
+        /* FOOTER */
+        .footer { 
+            text-align: center; padding: 4rem 0 2rem; color: var(--text-3); 
+            border-top: 1px solid rgba(255,255,255,0.1); font-size: 1rem;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .footer-links a {
+            color: var(--text-3);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        .footer-version {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .footer p { margin-bottom: 0.5rem; }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-1);
+        }
+        .modal-body {
+            margin-bottom: 2rem;
+            color: var(--text-2);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        .modal-btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .modal-btn.confirm {
+            background: var(--danger);
+            color: white;
+        }
+        .modal-btn.cancel {
+            background: var(--bg-glass);
+            color: var(--text-1);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .container { padding: 0 1.5rem; }
+            .nav-grid { grid-template-columns: 1fr; }
+            .hero-stats { grid-template-columns: 1fr; }
+            .header-inner { flex-direction: column; gap: 1.5rem; }
+            .header-controls { justify-content: center; }
+            .nav-icon { width: 100px; height: 100px; font-size: 2.5rem; }
+            .user-profile .profile-info {
+                display: none;
+            }
+            .weather-widget {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            .footer-links {
+                gap: 1rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-inner">
+                <div class="logo">
+                    <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+                    <div>
+                        <h1 data-i18n="brandName">Batterycare</h1>
+                        <div class="logo-tag" data-i18n="brandTag">ENTERPRISE DASHBOARD</div>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <!-- Language Switcher -->
+                    <div class="lang-selector">
+                        <button class="lang-btn active" data-lang="id">ID</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                    </div>
+
+                    <!-- User Profile -->
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=User&background=1e3c72&color=fff&bold=true&size=40" alt="User" class="profile-avatar" id="profileAvatar">
+                        <div class="profile-info">
+                            <span class="profile-name" id="profileName">Loading...</span>
+                            <span class="profile-role" id="profileRole">...</span>
+                        </div>
+                    </div>
+
+                    <!-- Dark Mode Toggle -->
+                    <div class="theme-toggle" id="themeToggle">
+                        <button class="theme-btn active" data-theme="light" title="Light Mode"><i class="fas fa-sun"></i></button>
+                        <button class="theme-btn" data-theme="dark" title="Dark Mode"><i class="fas fa-moon"></i></button>
+                    </div>
+
+                    <!-- Logout Button -->
+                    <button class="status-badge" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span data-i18n="logout">Logout</span></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <h1 class="hero-title" data-i18n="welcome">Welcome Back, Operator</h1>
+            <p class="hero-subtitle" data-i18n="heroDesc">
+                Monitor heavy equipment performance, track maintenance schedules, and ensure maximum uptime
+            </p>
+            
+            <!-- LIVE STATS (Lebih Detail) -->
+            <div class="hero-stats">
+                <!-- Units -->
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-tractor"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" data-stat="units">47</div>
+                        <div class="stat-label" data-i18n="statUnits">Active Units</div>
+                        <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> +2 today</div>
+                    </div>
+                </div>
+                <!-- Uptime -->
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" data-stat="uptime">99.8%</div>
+                        <div class="stat-label" data-i18n="statUptime">Uptime</div>
+                        <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> +0.1%</div>
+                    </div>
+                </div>
+                <!-- Alerts -->
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" data-stat="alerts">3</div>
+                        <div class="stat-label" data-i18n="statAlerts">Active Alerts</div>
+                        <div class="stat-trend negative"><i class="fas fa-arrow-down"></i> -1 from yesterday</div>
+                    </div>
+                </div>
+                <!-- Savings -->
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-content">
+                        <div class="stat-value" data-stat="savings">₨ 2.8M</div>
+                        <div class="stat-label" data-i18n="statSavings">Savings YTD</div>
+                        <div class="stat-trend positive"><i class="fas fa-arrow-up"></i> +5% vs last month</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RECENT ACTIVITIES -->
+        <section class="recent-activities">
+            <div class="activities-header">
+                <h2 class="activities-title" data-i18n="recentActivities">Recent Activities</h2>
+                <a href="#" class="view-all" data-i18n="viewAll">View All</a>
+            </div>
+            <ul class="activity-list" id="activityList">
+                <!-- Akan diisi via JS -->
+            </ul>
+        </section>
+
+        <!-- WEATHER WIDGET (Kalimantan Timur) -->
+        <div class="weather-widget" id="weatherWidget">
+            <div class="weather-info">
+                <i class="fas fa-sun weather-icon"></i>
+                <div>
+                    <div class="weather-temp" id="weatherTemp">28°C</div>
+                    <div class="weather-desc" id="weatherDesc">Cerah Berawan</div>
+                </div>
+            </div>
+            <div class="weather-location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="weatherLocation">Samarinda, Kalimantan Timur</span>
+            </div>
+        </div>
+
+        <!-- MAIN NAVIGATION -->
+        <div class="nav-grid">
+            <a href="smu.html" class="nav-card" data-route="smu">
+                <div class="nav-icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <h2 class="nav-title" data-i18n="navSmu">SMU Tracker Pro</h2>
+                <p class="nav-desc" data-i18n="navSmuDesc">
+                    Real-time Service Meter Unit tracking with predictive maintenance and analytics
+                </p>
+            </a>
+
+            <a href="warranty.html" class="nav-card" data-route="warranty">
+                <div class="nav-icon">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h2 class="nav-title" data-i18n="navWarranty">Warranty Claims</h2>
+                <p class="nav-desc" data-i18n="navWarrantyDesc">
+                    Streamlined warranty processing with document upload and real-time tracking
+                </p>
+            </a>
+
+            <a href="guide.html" class="nav-card" data-route="guide">
+                <div class="nav-icon">
+                    <i class="fas fa-hand-holding"></i>
+                </div>
+                <h2 class="nav-title" data-i18n="navGuide">Maintenance Guide</h2>
+                <p class="nav-desc" data-i18n="navGuideDesc">
+                    Comprehensive maintenance procedures, checklists and troubleshooting guides
+                </p>
+            </a>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-links">
+                <a href="#" data-i18n="docs">📄 Documentation</a>
+                <a href="#" data-i18n="privacy">🔒 Privacy Policy</a>
+                <a href="#" data-i18n="contact">📞 Contact Support</a>
+                <a href="#" data-i18n="version">📦 v2.1.0</a>
+            </div>
+            <p data-i18n="footerCopyright">© 2026 BatteryCare ENTERPRISE</p>
+            <p data-i18n="footerTag">Production Ready • PWA Enabled • Offline First</p>
+            <div class="footer-version" data-i18n="build">Build #2026.02.26</div>
+        </footer>
+    </div>
+
+    <!-- MODAL LOGOUT -->
+    <div class="modal" id="logoutModal">
+        <div class="modal-content">
+            <h3 class="modal-title" data-i18n="logoutConfirmTitle">Confirm Logout</h3>
+            <p class="modal-body" data-i18n="logoutConfirmMsg">Are you sure you want to logout from BatteryCare?</p>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="modalCancel" data-i18n="cancel">Cancel</button>
+                <button class="modal-btn confirm" id="modalConfirm" data-i18n="yesLogout">Yes, Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ================== CEK LOGIN ==================
+            if (!localStorage.getItem('isLoggedIn')) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // ================== I18N TRANSLATIONS ==================
+            const translations = {
+                id: {
+                    brandName: 'BatteryCare',
+                    brandTag: 'DASHBOARD ENTERPRISE',
+                    logout: 'Keluar',
+                    welcome: 'Selamat Datang, Operator',
+                    heroDesc: 'Pantau kinerja alat berat, lacak jadwal perawatan, dan pastikan waktu operasi maksimal.',
+                    statUnits: 'Unit Aktif',
+                    statUptime: 'Uptime',
+                    statAlerts: 'Peringatan Aktif',
+                    statSavings: 'Penghematan YTD',
+                    navSmu: 'Pelacak SMU Pro',
+                    navSmuDesc: 'Pelacakan Service Meter Unit real-time dengan pemeliharaan prediktif dan analitik.',
+                    navWarranty: 'Klaim Garansi',
+                    navWarrantyDesc: 'Proses garansi terintegrasi dengan unggah dokumen dan pelacakan real-time.',
+                    navGuide: 'Panduan Perawatan',
+                    navGuideDesc: 'Prosedur perawatan lengkap, daftar periksa, dan panduan pemecahan masalah.',
+                    recentActivities: 'Aktivitas Terkini',
+                    viewAll: 'Lihat Semua',
+                    docs: '📄 Dokumentasi',
+                    privacy: '🔒 Kebijakan Privasi',
+                    contact: '📞 Kontak Support',
+                    version: '📦 v2.1.0',
+                    footerCopyright: '© 2026 BatteryCare ENTERPRISE',
+                    footerTag: 'Siap Produksi • PWA • Offline First',
+                    build: 'Build #2026.02.26',
+                    logoutConfirmTitle: 'Konfirmasi Keluar',
+                    logoutConfirmMsg: 'Apakah Anda yakin ingin keluar dari BatteryCare?',
+                    cancel: 'Batal',
+                    yesLogout: 'Ya, Keluar',
+                },
+                en: {
+                    brandName: 'BatteryCare',
+                    brandTag: 'ENTERPRISE DASHBOARD',
+                    logout: 'Logout',
+                    welcome: 'Welcome Back, Operator',
+                    heroDesc: 'Monitor heavy equipment performance, track maintenance schedules, and ensure maximum uptime.',
+                    statUnits: 'Active Units',
+                    statUptime: 'Uptime',
+                    statAlerts: 'Active Alerts',
+                    statSavings: 'Savings YTD',
+                    navSmu: 'SMU Tracker Pro',
+                    navSmuDesc: 'Real-time Service Meter Unit tracking with predictive maintenance and analytics.',
+                    navWarranty: 'Warranty Claims',
+                    navWarrantyDesc: 'Streamlined warranty processing with document upload and real-time tracking.',
+                    navGuide: 'Maintenance Guide',
+                    navGuideDesc: 'Comprehensive maintenance procedures, checklists and troubleshooting guides.',
+                    recentActivities: 'Recent Activities',
+                    viewAll: 'View All',
+                    docs: '📄 Documentation',
+                    privacy: '🔒 Privacy Policy',
+                    contact: '📞 Contact Support',
+                    version: '📦 v2.1.0',
+                    footerCopyright: '© 2026 BatteryCare ENTERPRISE',
+                    footerTag: 'Production Ready • PWA • Offline First',
+                    build: 'Build #2026.02.26',
+                    logoutConfirmTitle: 'Confirm Logout',
+                    logoutConfirmMsg: 'Are you sure you want to logout from BatteryCare?',
+                    cancel: 'Cancel',
+                    yesLogout: 'Yes, Logout',
+                }
+            };
+
+            // ================== FUNGSI I18N ==================
+            function setLanguage(lang) {
+                localStorage.setItem('preferredLanguage', lang);
+                document.documentElement.lang = lang;
+
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (translations[lang] && translations[lang][key]) {
+                        el.innerText = translations[lang][key];
+                    }
+                });
+
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.lang === lang);
+                });
+            }
+
+            const savedLang = localStorage.getItem('preferredLanguage') || 'id';
+            setLanguage(savedLang);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setLanguage(btn.dataset.lang);
+                });
+            });
+
+            // ================== DARK MODE ==================
+            const savedTheme = localStorage.getItem('theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.querySelector(`.theme-btn[data-theme="${savedTheme}"]`).classList.add('active');
+
+            document.getElementById('themeToggle').addEventListener('click', (e) => {
+                const btn = e.target.closest('.theme-btn');
+                if (!btn) return;
+                const theme = btn.dataset.theme;
+                document.documentElement.setAttribute('data-theme', theme);
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                localStorage.setItem('theme', theme);
+            });
+
+            // ================== PROFIL PENGGUNA (BERDASARKAN ROLE) ==================
+            let userName = localStorage.getItem('userName') || 'User';
+            let userRole = localStorage.getItem('userRole') || 'user';
+            let displayRole = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+            
+            let initials = userName.split(' ').map(n => n[0]).join('').toUpperCase() || 'U';
+            let avatarUrl = `https://ui-avatars.com/api/?name=${initials}&background=1e3c72&color=fff&bold=true&size=40`;
+            
+            document.getElementById('profileName').innerText = userName;
+            document.getElementById('profileRole').innerText = displayRole;
+            document.getElementById('profileAvatar').src = avatarUrl;
+
+            // ================== AKTIVITAS TERKINI ==================
+            const activities = [
+                { icon: 'fa-tools', text: 'Unit #123 completed scheduled maintenance', time: '10 menit lalu' },
+                { icon: 'fa-file-signature', text: 'Warranty claim #W456 approved', time: '25 menit lalu' },
+                { icon: 'fa-exclamation-triangle', text: 'Low battery alert on Unit #789', time: '1 jam lalu' },
+                { icon: 'fa-check-circle', text: 'Oil change completed for Unit #101', time: '2 jam lalu' },
+            ];
+            const activityList = document.getElementById('activityList');
+            activities.forEach(act => {
+                const li = document.createElement('li');
+                li.className = 'activity-item';
+                li.innerHTML = `
+                    <div class="activity-icon"><i class="fas ${act.icon}"></i></div>
+                    <div class="activity-content">
+                        <div class="activity-text">${act.text}</div>
+                        <div class="activity-time">${act.time}</div>
+                    </div>
+                `;
+                activityList.appendChild(li);
+            });
+
+            // ================== CUACA (Kalimantan Timur) ==================
+            const weatherData = {
+                temp: '28°C',
+                desc: 'Cerah Berawan',
+                location: 'Samarinda, Kalimantan Timur',
+                icon: 'fa-cloud-sun'
+            };
+            document.getElementById('weatherTemp').innerText = weatherData.temp;
+            document.getElementById('weatherDesc').innerText = weatherData.desc;
+            document.getElementById('weatherLocation').innerText = weatherData.location;
+            document.querySelector('.weather-icon').className = `fas ${weatherData.icon} weather-icon`;
+
+            // ================== MODAL LOGOUT ==================
+            const logoutBtn = document.getElementById('logoutBtn');
+            const modal = document.getElementById('logoutModal');
+            const modalCancel = document.getElementById('modalCancel');
+            const modalConfirm = document.getElementById('modalConfirm');
+
+            function openModal() {
+                modal.classList.add('active');
+            }
+            function closeModal() {
+                modal.classList.remove('active');
+            }
+            function performLogout() {
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userName');
+                window.location.href = 'login.html';
+            }
+
+            logoutBtn.addEventListener('click', openModal);
+            modalCancel.addEventListener('click', closeModal);
+            modalConfirm.addEventListener('click', performLogout);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            // ================== STATS ANIMASI ==================
+            const stats = ['units', 'uptime', 'alerts', 'savings'];
+            stats.forEach(stat => {
+                const el = document.querySelector(`[data-stat="${stat}"]`);
+                if (el) {
+                    const target = parseFloat(el.textContent) || 0;
+                    let current = 0;
+                    const timer = setInterval(() => {
+                        current += target / 100;
+                        if (current >= target) {
+                            el.textContent = stat === 'uptime' ? '99.8%' : stat === 'savings' ? '₨ 2.8M' : target;
+                            clearInterval(timer);
+                        } else {
+                            el.textContent = stat === 'uptime' ? (current/100).toFixed(1) + '%' : Math.floor(current);
+                        }
+                    }, 30);
+                }
+            });
+
+            // ================== FORMAT DATE ==================
+            window.formatDate = function(dateStr, locale = savedLang) {
+                const date = new Date(dateStr);
+                return date.toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+            };
+        })();
+    </script>
+</body>
+</html>
